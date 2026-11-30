@@ -2964,4 +2964,5 @@
         <item quantity="many">W zeszłym tygodniu było tylko %1$d dni danych, więc zmiany tydzień do tygodnia są przybliżone, a nie trendem.</item>
         <item quantity="other">W zeszłym tygodniu było tylko %1$d dni danych, więc zmiany tydzień do tygodnia są przybliżone, a nie trendem.</item>
     </plurals>
+    <string name="l10n_app_changelog_fixes_from_the_noop_community_7778fd3b">Poprawki od społeczności NOOP</string>
 </resources>

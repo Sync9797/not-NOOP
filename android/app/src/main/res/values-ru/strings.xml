@@ -2843,4 +2843,5 @@
         <item quantity="many">На прошлой неделе дней с данными было лишь %1$d, поэтому недельные изменения приблизительны, это не тенденция.</item>
         <item quantity="other">На прошлой неделе дней с данными было лишь %1$d, поэтому недельные изменения приблизительны, это не тенденция.</item>
     </plurals>
+    <string name="l10n_app_changelog_fixes_from_the_noop_community_7778fd3b">Исправления от сообщества NOOP</string>
 </resources>

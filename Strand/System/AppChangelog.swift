@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.4.5"
+    static let currentVersion = "12.4.6"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,18 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.4.6",
+            title: "Fixes from the NOOP community",
+            date: "November 2026",
+            items: [
+                "**Calories follow your weight and height.** Changing either now updates the calories of days already scored, instead of showing the old figure.",
+                "**Sleep efficiency for the night you are looking at.** Browsing to an earlier night shows that night's efficiency, not the latest one.",
+                "**Weekly digest in your language.** The week-in-review lines on Trends are translated instead of always showing in English.",
+                "**Apple Health exports from any language.** A zipped export from an iPhone set to another language now imports.",
+                "**Better Portuguese.** A native speaker's corrections, including heart rate as \"FC\" and an informal tone throughout.",
+            ]
+        ),
         Release(
             version: "12.4.5",
             title: "Skip one alarm, and two fixes",

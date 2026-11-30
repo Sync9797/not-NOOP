@@ -2944,4 +2944,5 @@
         <item quantity="one">La semana pasada solo tuvo %1$d día de datos, así que los cambios semanales son aproximados, no una tendencia.</item>
         <item quantity="other">La semana pasada solo tuvo %1$d días de datos, así que los cambios semanales son aproximados, no una tendencia.</item>
     </plurals>
+    <string name="l10n_app_changelog_fixes_from_the_noop_community_7778fd3b">Correcciones de la comunidad de NOOP</string>
 </resources>

@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.4.5"
+    const val CURRENT_VERSION = "12.4.6"
 
     data class Release(
         val version: String,
@@ -37,6 +37,18 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.4.6",
+            title = uiString(R.string.l10n_app_changelog_fixes_from_the_noop_community_7778fd3b),
+            date = "November 2026",
+            items = listOf(
+                "**Calories follow your weight and height.** Changing either now updates the calories of days already scored, instead of showing the old figure.",
+                "**Sleep efficiency for the night you are looking at.** Browsing to an earlier night shows that night's efficiency, not the latest one.",
+                "**Weekly digest in your language.** The week-in-review lines on Trends are translated instead of always showing in English.",
+                "**Apple Health exports from any language.** A zipped export from an iPhone set to another language now imports.",
+                "**Better Portuguese.** A native speaker's corrections, including heart rate as \"FC\" and an informal tone throughout.",
+            ),
+        ),
         Release(
             version = "12.4.5",
             title = uiString(R.string.l10n_app_changelog_skip_one_alarm_and_two_fixes_812997bc),

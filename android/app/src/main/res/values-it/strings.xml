@@ -2912,4 +2912,5 @@
         <item quantity="one">La settimana scorsa aveva solo %1$d giorno di dati, quindi le variazioni settimanali sono approssimative, non una tendenza.</item>
         <item quantity="other">La settimana scorsa aveva solo %1$d giorni di dati, quindi le variazioni settimanali sono approssimative, non una tendenza.</item>
     </plurals>
+    <string name="l10n_app_changelog_fixes_from_the_noop_community_7778fd3b">Correzioni dalla comunità di NOOP</string>
 </resources>
