@@ -9482,7 +9482,15 @@ class WhoopBleClient(
         startBackfillTimer()
         startKeepAlive()
         // WHOOP 4's broadcast mode is link/runtime state, so restore an opted-in mode after reconnect.
-        if (PuffinExperiment.from(context).broadcastHr) setBroadcastHr(true)
+        // The same fact means an OFF kept for this strap is already true: the disconnect cleared it.
+        val broadcastPrefs4 = PuffinExperiment.from(context)
+        if (broadcastPrefs4.broadcastHr) {
+            setBroadcastHr(true)
+        } else if (connectedFamily == DeviceFamily.WHOOP4 &&
+            BroadcastHrOffReplay.shouldReplayOff(false, broadcastPrefs4.pendingBroadcastHrOffDevice, deviceId)
+        ) {
+            broadcastPrefs4.pendingBroadcastHrOffDevice = null
+        }
         // Arm realtime HR now if a screen already wants it (Live/Health Monitor opened before the bond
         // completed) OR the continuous-capture preference wants it — otherwise the stream would only
         // start at the next keep-alive tick (issue #18). Mark it armed so reconcileRealtime() tracks the
@@ -9808,23 +9816,38 @@ class WhoopBleClient(
     /** Make the strap advertise as a standard BLE HR sensor. WHOOP 4 uses its reversible
      * TOGGLE_GENERIC_HR_PROFILE command; WHOOP 5/MG keeps the existing device-config path. */
     fun setBroadcastHr(on: Boolean) {
+        val sent = sendBroadcastHr(on)
+        val before = puffinExperiment.pendingBroadcastHrOffDevice
+        val after = BroadcastHrOffReplay.pendingAfterRequest(on, sent, deviceId, before)
+        if (after == before) return
+        puffinExperiment.pendingBroadcastHrOffDevice = after
+        // A rare transition, so always logged: it is the only trace of an OFF the strap has not had yet.
+        if (after != null) {
+            log("Broadcast HR: the OFF could not reach the strap now; it is kept and sent when this strap next connects.")
+        } else if (!on) {
+            log("Broadcast HR: the kept OFF has been sent.")
+        }
+    }
+
+    /** The write behind [setBroadcastHr]. Returns true only when a write actually went to the strap. */
+    private fun sendBroadcastHr(on: Boolean): Boolean {
         val s = _state.value
         if (!s.connected || !s.bonded) {
-            log("Broadcast HR: connect and bond the strap first — ignored."); return
+            log("Broadcast HR: connect and bond the strap first — ignored."); return false
         }
         if (connectedFamily == DeviceFamily.WHOOP4) {
             send(CommandNumber.TOGGLE_GENERIC_HR_PROFILE, byteArrayOf(if (on) 1.toByte() else 0.toByte()))
             log("Broadcast HR: WHOOP 4 ${if (on) "enable" else "disable"} command sent (14); effect not confirmed.")
-            return
+            return true
         }
         if (connectedFamily != DeviceFamily.WHOOP5) {
-            log("Broadcast HR: strap family is not known yet — ignored."); return
+            log("Broadcast HR: strap family is not known yet — ignored."); return false
         }
         // Mutually exclusive with the ECG gate: both verify over the SAME 121 read-back opcode, so if both
         // were in flight one strap reply would be consumed by both handlers and cross-contaminate the other's
         // verdict (its key isn't echoed → a spurious notClaimed). Only one device-config write verifies at once.
         if (broadcastHrGateReport != null || ecgGateReport != null) {
-            log("Broadcast HR: a device-config write is already being verified — ignored."); return
+            log("Broadcast HR: a device-config write is already being verified — ignored."); return false
         }
         val payload = byteArrayOf(0x01) +
             Whoop5Config.deviceConfigBody(DeviceConfigWriteGate.BROADCAST_HR_KEY, DeviceConfigWriteGate.value(on))
@@ -9841,7 +9864,7 @@ class WhoopBleClient(
         ) {
             log("Broadcast HR: write whoop_live_hr_in_adv_ind_pkt=" + (if (on) "1" else "0") +
                 " REFUSED by the 5/MG send gate — strap unchanged.")
-            return
+            return false
         }
         // #1061: write, then READ IT BACK — the ack is not the proof. A reporter on FW 50.36.2.0 saw the
         // flag written yet the strap never advertised 0x180D, with no way to tell "accepted but not
@@ -9866,6 +9889,7 @@ class WhoopBleClient(
                 finishBroadcastHrWrite()
             }, ecgGateReadBackTimeoutMs)
         }, ecgGateSettleMs)
+        return true
     }
 
     /** Non-null only while a Broadcast-HR write is being verified (#1061) — same single-flight discipline
@@ -11171,8 +11195,15 @@ class WhoopBleClient(
             captureLines = 0
         }
         if (connectedFamily == DeviceFamily.WHOOP5) {
-            // Re-apply the Broadcast-HR device-config flag if the user opted in (#181).
-            if (PuffinExperiment.from(context).broadcastHr) setBroadcastHr(true)
+            // Re-apply the Broadcast-HR device-config flag if the user opted in (#181). The flag is stored ON
+            // the strap, so an OFF that could not be sent while it was out of reach goes out now instead.
+            val broadcastPrefs = PuffinExperiment.from(context)
+            if (broadcastPrefs.broadcastHr) {
+                setBroadcastHr(true)
+            } else if (BroadcastHrOffReplay.shouldReplayOff(false, broadcastPrefs.pendingBroadcastHrOffDevice, deviceId)) {
+                log("Broadcast HR: sending the OFF kept from while this strap was out of reach.")
+                setBroadcastHr(false)
+            }
             // Goose parity, hardware-validated (#78 fork): query the strap's stored range first and
             // fire the transfer on its SUCCESS response (PENDING precedes it). FAIL-OPEN: real
             // hardware sometimes swallows the first GET_DATA_RANGE entirely, so a 2s fallback fires

@@ -52,6 +52,13 @@ class PuffinExperiment(
         get() = prefs.getBoolean(KEY_BROADCAST_HR, false)
         set(v) = prefs.edit().putBoolean(KEY_BROADCAST_HR, v).apply()
 
+    /** The strap (registry device id) a "Broadcast heart rate" OFF still has to reach, or null. Set when
+     *  the switch went off while that strap could not be written; the next connect of that strap sends
+     *  the OFF (see [BroadcastHrOffReplay]). Not-Noop, after noop_forge 4de01a4b5. */
+    var pendingBroadcastHrOffDevice: String?
+        get() = prefs.getString(KEY_PENDING_BROADCAST_HR_OFF, null)
+        set(v) = prefs.edit().putString(KEY_PENDING_BROADCAST_HR_OFF, v).apply()
+
     /** True if the user opted in to the "ECG raw-data gate" (#891): NOOP writes the device-config key
      *  `enable_raw_data_w_ecg` — the key the strap's own 115/116 enumeration listed, which reads '0' on a
      *  subscription-free WHOOP MG whose three TOGGLE_LABRADOR commands all ack SUCCESS and emit nothing.
@@ -301,6 +308,9 @@ class PuffinExperiment(
 
         /** "Broadcast heart rate" opt-in (mirrors macOS `PuffinExperiment.broadcastHrKey`). */
         const val KEY_BROADCAST_HR = "noopBroadcastHr"
+
+        /** Device id an unsent "Broadcast heart rate" OFF is waiting for (Android only). */
+        const val KEY_PENDING_BROADCAST_HR_OFF = "noopBroadcastHrPendingOffDevice"
 
         /**
          * Opt-in "MG ECG probe" — the Kotlin twin of Apple's `PuffinExperiment.ecgKey`.
