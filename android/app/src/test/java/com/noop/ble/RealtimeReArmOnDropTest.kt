@@ -40,4 +40,44 @@ class RealtimeReArmOnDropTest {
     fun `an untagged (null-command) dropped frame does not re-arm`() {
         assertFalse(WhoopBleClient.shouldReArmRealtimeAfterDrop(null))
     }
+
+    @Test
+    fun `a dropped alarm write reconciles again, three times a link at most`() {
+        for (cmd in listOf(CommandNumber.DISABLE_ALARM, CommandNumber.SET_ALARM_TIME)) {
+            assertTrue(WhoopBleClient.shouldReconcileAlarmAfterDrop(cmd, redoneThisLink = 0))
+            assertTrue(WhoopBleClient.shouldReconcileAlarmAfterDrop(cmd, redoneThisLink = 2))
+            assertFalse(WhoopBleClient.shouldReconcileAlarmAfterDrop(cmd, redoneThisLink = 3))
+        }
+        assertFalse(WhoopBleClient.shouldReconcileAlarmAfterDrop(CommandNumber.TOGGLE_REALTIME_HR, 0))
+        assertFalse(WhoopBleClient.shouldReconcileAlarmAfterDrop(null, 0))
+    }
+
+    @Test
+    fun `a second disarm within five seconds is the same one`() {
+        assertTrue(WhoopBleClient.isDuplicateDisarm(0))
+        assertTrue(WhoopBleClient.isDuplicateDisarm(4_999))
+        assertFalse(WhoopBleClient.isDuplicateDisarm(5_000))
+        assertFalse(WhoopBleClient.isDuplicateDisarm(null))
+        assertFalse("a clock that went backwards is not a duplicate", WhoopBleClient.isDuplicateDisarm(-1))
+    }
+
+    /**
+     * Not-Noop: an arm between two disarms makes the second disarm a new intent. Without the reset, off ->
+     * on -> off inside the dedup window (a toggle, or an alarm skip and its undo) skipped the last disarm
+     * and left the strap armed. The state lives in the live client, so this audits the source: arming must
+     * clear the dedup marker before it does anything else.
+     */
+    @Test
+    fun `arming clears the disarm dedup marker first`() {
+        val userDir = java.io.File(System.getProperty("user.dir") ?: ".")
+        val src = listOf(
+            "src/main/java/com/noop/ble/WhoopBleClient.kt",
+            "app/src/main/java/com/noop/ble/WhoopBleClient.kt",
+            "android/app/src/main/java/com/noop/ble/WhoopBleClient.kt",
+        ).map { java.io.File(userDir, it) }.firstOrNull { it.isFile }
+        org.junit.Assume.assumeTrue("WhoopBleClient.kt not locatable from $userDir", src != null)
+        val text = src!!.readText()
+        val body = text.substringAfter("fun armStrapAlarm(epochSec: Long) {").substringBefore("if (connectedFamily")
+        assertTrue("armStrapAlarm must reset lastDisarmQueuedMs before arming", body.contains("lastDisarmQueuedMs = null"))
+    }
 }
