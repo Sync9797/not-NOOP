@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.4.6"
+    static let currentVersion = "12.4.7"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,16 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.4.7",
+            title: "Steadier strap alarms and honest sleep efficiency",
+            date: "November 2026",
+            items: [
+                "**Alarm changes that do not get lost.** If your phone's Bluetooth is busy and drops an alarm change, NOOP sends it again instead of waiting for the next connection.",
+                "**Turning off heart-rate broadcast always sticks.** Switching it off while your WHOOP 5.0/MG is out of range now reaches the strap when it next connects, so it stops draining the battery.",
+                "**Sleep efficiency on one scale.** Nights imported from Fitbit, Garmin, an Oura export or a Mi Band are stored like every other night, so their Rest score is no longer too high, and Explore and Compare no longer show sleep efficiency as \"1 %\".",
+            ]
+        ),
         Release(
             version: "12.4.6",
             title: "Fixes from the NOOP community",

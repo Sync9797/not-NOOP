@@ -2844,4 +2844,5 @@
         <item quantity="other">На прошлой неделе дней с данными было лишь %1$d, поэтому недельные изменения приблизительны, это не тенденция.</item>
     </plurals>
     <string name="l10n_app_changelog_fixes_from_the_noop_community_7778fd3b">Исправления от сообщества NOOP</string>
+    <string name="l10n_app_changelog_steadier_strap_alarms_and_honest_sleep_ecd5a20a">Надёжные будильники браслета и честная эффективность сна</string>
 </resources>

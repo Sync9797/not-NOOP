@@ -2965,4 +2965,5 @@
         <item quantity="other">W zeszłym tygodniu było tylko %1$d dni danych, więc zmiany tydzień do tygodnia są przybliżone, a nie trendem.</item>
     </plurals>
     <string name="l10n_app_changelog_fixes_from_the_noop_community_7778fd3b">Poprawki od społeczności NOOP</string>
+    <string name="l10n_app_changelog_steadier_strap_alarms_and_honest_sleep_ecd5a20a">Pewniejsze alarmy opaski i rzetelna wydajność snu</string>
 </resources>

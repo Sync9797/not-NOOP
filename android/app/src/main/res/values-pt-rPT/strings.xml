@@ -2937,4 +2937,5 @@
         <item quantity="other">A semana passada só teve %1$d dias de dados, por isso as variações face à semana anterior são aproximadas, não uma tendência.</item>
     </plurals>
     <string name="l10n_app_changelog_fixes_from_the_noop_community_7778fd3b">Correções da comunidade NOOP</string>
+    <string name="l10n_app_changelog_steadier_strap_alarms_and_honest_sleep_ecd5a20a">Alarmes da bracelete mais fiáveis e eficiência do sono correta</string>
 </resources>

@@ -2958,4 +2958,5 @@
         <item quantity="other">Letzte Woche gab es nur %1$d Tage mit Daten, daher sind die Änderungen zur Vorwoche grob und kein Trend.</item>
     </plurals>
     <string name="l10n_app_changelog_fixes_from_the_noop_community_7778fd3b">Korrekturen aus der NOOP-Community</string>
+    <string name="l10n_app_changelog_steadier_strap_alarms_and_honest_sleep_ecd5a20a">Zuverlässigere Bandwecker und ehrliche Schlafeffizienz</string>
 </resources>

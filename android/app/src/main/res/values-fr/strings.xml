@@ -2944,4 +2944,5 @@
         <item quantity="other">La semaine dernière n\'avait que %1$d jours de données, donc les écarts d\'une semaine à l\'autre sont approximatifs, pas une tendance.</item>
     </plurals>
     <string name="l10n_app_changelog_fixes_from_the_noop_community_7778fd3b">Des correctifs de la communauté NOOP</string>
+    <string name="l10n_app_changelog_steadier_strap_alarms_and_honest_sleep_ecd5a20a">Des alarmes du bracelet plus fiables et une efficacité du sommeil juste</string>
 </resources>

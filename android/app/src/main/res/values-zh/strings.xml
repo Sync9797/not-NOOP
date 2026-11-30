@@ -2913,4 +2913,5 @@
         <item quantity="other">上周只有 %1$d 天数据，因此环比变化只是粗略参考，不构成趋势。</item>
     </plurals>
     <string name="l10n_app_changelog_fixes_from_the_noop_community_7778fd3b">来自 NOOP 社区的修复</string>
+    <string name="l10n_app_changelog_steadier_strap_alarms_and_honest_sleep_ecd5a20a">更可靠的手环闹钟和准确的睡眠效率</string>
 </resources>

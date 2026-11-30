@@ -2974,4 +2974,5 @@
         <item quantity="other">Last week only had %1$d days of data, so week-over-week changes are rough, not a trend.</item>
     </plurals>
     <string name="l10n_app_changelog_fixes_from_the_noop_community_7778fd3b">Fixes from the NOOP community</string>
+    <string name="l10n_app_changelog_steadier_strap_alarms_and_honest_sleep_ecd5a20a">Steadier strap alarms and honest sleep efficiency</string>
 </resources>

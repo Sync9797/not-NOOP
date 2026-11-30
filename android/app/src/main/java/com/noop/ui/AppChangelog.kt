@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.4.6"
+    const val CURRENT_VERSION = "12.4.7"
 
     data class Release(
         val version: String,
@@ -37,6 +37,16 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.4.7",
+            title = uiString(R.string.l10n_app_changelog_steadier_strap_alarms_and_honest_sleep_ecd5a20a),
+            date = "November 2026",
+            items = listOf(
+                "**Alarm changes that do not get lost.** If your phone's Bluetooth is busy and drops an alarm change, NOOP sends it again instead of waiting for the next connection.",
+                "**Turning off heart-rate broadcast always sticks.** Switching it off while your WHOOP 5.0/MG is out of range now reaches the strap when it next connects, so it stops draining the battery.",
+                "**Sleep efficiency on one scale.** Nights imported from Fitbit, Garmin, an Oura export or a Mi Band are stored like every other night, so their Rest score is no longer too high, and Explore and Compare no longer show sleep efficiency as \"1 %\".",
+            ),
+        ),
         Release(
             version = "12.4.6",
             title = uiString(R.string.l10n_app_changelog_fixes_from_the_noop_community_7778fd3b),
