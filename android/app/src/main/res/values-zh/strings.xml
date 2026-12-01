@@ -2911,4 +2911,5 @@
     <string name="l10n_app_changelog_fixes_from_the_noop_community_7778fd3b">来自 NOOP 社区的修复</string>
     <string name="l10n_app_changelog_steadier_strap_alarms_and_honest_sleep_ecd5a20a">更可靠的手环闹钟和准确的睡眠效率</string>
     <string name="l10n_app_changelog_the_original_noop_vibrations_are_back_e10649fc">恢复 NOOP 原版振动</string>
+    <string name="l10n_app_changelog_easier_on_your_phone_s_battery_ea987388">更省手机电量</string>
 </resources>

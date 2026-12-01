@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.4.8"
+    static let currentVersion = "12.4.9"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,16 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.4.9",
+            title: "Easier on your phone's battery",
+            date: "December 2026",
+            items: [
+                "**Nothing keeps running in the background by accident.** Leaving Live or Health Monitor open and pressing Home no longer keeps your strap streaming heart rate every second, and the motion sensor behind the liquid gauges now stops when NOOP is not on screen. A workout you started keeps its heart rate.",
+                "**Smoother on the battery, same look.** The animated sky, gauges and backgrounds draw at the same frame rates as the iPhone app instead of as fast as the screen allows.",
+                "**Widgets rest with the screen off.** They no longer redraw every minute just to tick the heart rate while nobody can see them, and catch up within a second when you turn the screen on.",
+            ]
+        ),
         Release(
             version: "12.4.8",
             title: "The original NOOP vibrations are back",

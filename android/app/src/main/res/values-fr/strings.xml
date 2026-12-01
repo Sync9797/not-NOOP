@@ -2942,4 +2942,5 @@
     <string name="l10n_app_changelog_fixes_from_the_noop_community_7778fd3b">Des correctifs de la communauté NOOP</string>
     <string name="l10n_app_changelog_steadier_strap_alarms_and_honest_sleep_ecd5a20a">Des alarmes du bracelet plus fiables et une efficacité du sommeil juste</string>
     <string name="l10n_app_changelog_the_original_noop_vibrations_are_back_e10649fc">Les vibrations d\'origine de NOOP sont de retour</string>
+    <string name="l10n_app_changelog_easier_on_your_phone_s_battery_ea987388">Plus économe pour la batterie du téléphone</string>
 </resources>

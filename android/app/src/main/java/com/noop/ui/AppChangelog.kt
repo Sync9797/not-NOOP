@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.4.8"
+    const val CURRENT_VERSION = "12.4.9"
 
     data class Release(
         val version: String,
@@ -37,6 +37,16 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.4.9",
+            title = uiString(R.string.l10n_app_changelog_easier_on_your_phone_s_battery_ea987388),
+            date = "December 2026",
+            items = listOf(
+                "**Nothing keeps running in the background by accident.** Leaving Live or Health Monitor open and pressing Home no longer keeps your strap streaming heart rate every second, and the motion sensor behind the liquid gauges now stops when NOOP is not on screen. A workout you started keeps its heart rate.",
+                "**Smoother on the battery, same look.** The animated sky, gauges and backgrounds draw at the same frame rates as the iPhone app instead of as fast as the screen allows.",
+                "**Widgets rest with the screen off.** They no longer redraw every minute just to tick the heart rate while nobody can see them, and catch up within a second when you turn the screen on.",
+            ),
+        ),
         Release(
             version = "12.4.8",
             title = uiString(R.string.l10n_app_changelog_the_original_noop_vibrations_are_back_e10649fc),
