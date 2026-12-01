@@ -72,10 +72,17 @@ object WidgetSnapshotStore {
     private const val KEY_STRESS_SCORED_AT = "stressScoredAt"
     private const val KEY_STRESS_FINGERPRINT = "stressFingerprint"
 
+    /** Whether the screen is on (Not-Noop, battery; see [PushGate.admit]). Fails open: unknown = on. */
+    private fun screenInteractive(context: Context): Boolean =
+        runCatching {
+            (context.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager)?.isInteractive
+        }.getOrNull() ?: true
+
     suspend fun push(context: Context, snap: WidgetSnapshot) {
         val app = context.applicationContext
         // Cheap, non-suspending gate FIRST — at live-HR cadence (~1/s) almost every call ends here.
-        if (!PushGate.admit(snap)) {
+        val screenOn = screenInteractive(app)
+        if (!PushGate.admit(snap, screenOn)) {
             WidgetTelemetry.notePushGated(snap.updatedAtMs)
             return
         }
@@ -90,9 +97,15 @@ object WidgetSnapshotStore {
         // Persist before anything suspending, and only THEN mark the gate (#82: marking before the
         // write let a cancelled push burn the refresh window — the widget starved on stale prefs).
         // Saving even with no widget placed means a widget added later renders fresh data instantly.
+        val keyChanged = PushGate.keyChanged(snap)
         save(app, snap)
         PushGate.markPushed(snap)
         WidgetShare.ping(app)
+        // Saved (so the trace and a later redraw have it), but not drawn while nobody can see it.
+        if (!PushGate.redrawNow(keyChanged, screenOn)) {
+            WidgetTelemetry.notePushScreenOff()
+            return
+        }
 
         val standardIds = runCatching {
             GlanceAppWidgetManager(app).getGlanceIds(NoopGlanceWidget::class.java)
@@ -437,8 +450,28 @@ internal object PushGate {
         "${snap.recoveryPct}|${snap.restPct}|${snap.effortPct}|" +
             "${snap.batteryPct?.div(5)}|${snap.connected}|${snap.heartRate != null}"
 
-    fun admit(snap: WidgetSnapshot): Boolean =
-        keyOf(snap) != lastKey || snap.updatedAtMs - lastPushAtMs >= HR_REFRESH_MS
+    /** True while a Glance redraw was skipped with the screen off (Not-Noop, battery; see [redrawNow]). */
+    private var redrawOwed = false
+
+    /** [screenOn] lets a redraw that was owed from a screen-off stretch through at once (see [redrawNow]). */
+    fun admit(snap: WidgetSnapshot, screenOn: Boolean = true): Boolean =
+        keyOf(snap) != lastKey || snap.updatedAtMs - lastPushAtMs >= HR_REFRESH_MS || (screenOn && redrawOwed)
+
+    /** Whether [snap] changes the key (recovery, scores, battery bucket, connection, HR presence). */
+    fun keyChanged(snap: WidgetSnapshot): Boolean = keyOf(snap) != lastKey
+
+    /**
+     * Whether an admitted push should redraw the widgets now (Not-Noop, battery). With the screen off,
+     * nobody can see a home-screen widget, and each Glance redraw also wakes the launcher process, so a
+     * push whose only news is the minute's heart rate is saved (the trace keeps every point) but not
+     * drawn, and the redraw is owed. A changed key still redraws at once. The first push after the screen
+     * comes back on is admitted by [admit] and redraws, so the widget is current within about a second.
+     */
+    fun redrawNow(keyChanged: Boolean, screenOn: Boolean): Boolean {
+        val now = keyChanged || screenOn
+        redrawOwed = !now
+        return now
+    }
 
     fun markPushed(snap: WidgetSnapshot) {
         lastKey = keyOf(snap)
@@ -448,5 +481,6 @@ internal object PushGate {
     fun resetForTest() {
         lastKey = null
         lastPushAtMs = 0L
+        redrawOwed = false
     }
 }

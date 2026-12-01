@@ -101,4 +101,49 @@ class PushGateTests {
         PushGate.markPushed(snap(recovery = 60, rest = 80, effort = 12, hr = 70, at = 1_000))
         assertFalse(PushGate.admit(snap(recovery = 60, rest = 80, effort = 12, hr = 71, at = 2_000)))
     }
+
+    // MARK: - Screen off (Not-Noop, battery)
+
+    /** With the screen off, a heart-rate-only push is saved but not drawn, and the redraw is owed. */
+    @Test
+    fun aHeartRateOnlyPushWithTheScreenOffIsNotDrawn() {
+        val first = snap(hr = 60, at = 1_000)
+        PushGate.markPushed(first)
+        val minuteLater = snap(hr = 61, at = 62_000)
+        assertTrue("the minute refresh is still admitted, so the trace keeps its point", PushGate.admit(minuteLater, screenOn = false))
+        assertFalse(PushGate.redrawNow(PushGate.keyChanged(minuteLater), screenOn = false))
+    }
+
+    /** A changed key (a score, the connection) redraws even with the screen off. */
+    @Test
+    fun aChangedKeyRedrawsWithTheScreenOff() {
+        PushGate.markPushed(snap(hr = 60, connected = true, at = 1_000))
+        val dropped = snap(hr = 60, connected = false, at = 2_000)
+        assertTrue(PushGate.admit(dropped, screenOn = false))
+        assertTrue(PushGate.redrawNow(PushGate.keyChanged(dropped), screenOn = false))
+    }
+
+    /** The first push after the screen comes back on is admitted at once and redraws, inside the window. */
+    @Test
+    fun anOwedRedrawGoesOutAsSoonAsTheScreenIsOn() {
+        PushGate.markPushed(snap(hr = 60, at = 1_000))
+        val offMinute = snap(hr = 61, at = 62_000)
+        assertTrue(PushGate.admit(offMinute, screenOn = false))
+        PushGate.markPushed(offMinute)
+        assertFalse(PushGate.redrawNow(false, screenOn = false))
+        val screenOnSecond = snap(hr = 62, at = 63_000)   // one second later: inside the 60 s window
+        assertFalse("screen still off: nothing owed is let through early", PushGate.admit(screenOnSecond, screenOn = false))
+        assertTrue("screen on: the owed redraw is admitted at once", PushGate.admit(screenOnSecond, screenOn = true))
+        PushGate.markPushed(screenOnSecond)
+        assertTrue(PushGate.redrawNow(false, screenOn = true))
+        // Paid off: the next push inside the window is throttled again as usual.
+        assertFalse(PushGate.admit(snap(hr = 63, at = 64_000), screenOn = true))
+    }
+
+    /** The default keeps the old contract for callers that do not know the screen state. */
+    @Test
+    fun theScreenDefaultsToOn() {
+        PushGate.markPushed(snap(at = 1_000))
+        assertTrue(PushGate.admit(snap(at = 61_000)))
+    }
 }

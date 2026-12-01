@@ -59,6 +59,8 @@ object WidgetTelemetry {
     private var renderMsMax = 0L
     private var pushesUnchanged = 0L
     private var pushesNoWidget = 0L
+    private var pushesScreenOff = 0L
+    private var steadyScreenOff = 0L
     private var lastPushAtMs = 0L
 
     /** A push [PushGate] let through: prefs written and every placed widget recomposed. */
@@ -106,6 +108,16 @@ object WidgetTelemetry {
         if (steadyStartMs != 0L) steadyNoWidget += 1
     }
 
+    /**
+     * A push saved but not drawn because the screen was off (Not-Noop, battery; see PushGate.redrawNow).
+     * Like [notePushNoWidget], it never reached a widget, so it is kept out of the sent count and rate.
+     */
+    @Synchronized
+    fun notePushScreenOff() {
+        pushesScreenOff += 1
+        if (steadyStartMs != 0L) steadyScreenOff += 1
+    }
+
     /** One trace bitmap built: [bytes] is what crosses the Binder, [elapsedMs] is the draw alone. */
     @Synchronized
     fun noteRender(bytes: Int, elapsedMs: Long) {
@@ -144,6 +156,8 @@ object WidgetTelemetry {
         renderMs = renderMs,
         renderMsMax = renderMsMax,
         lastPushAgoMs = if (lastPushAtMs == 0L) null else nowMs - lastPushAtMs,
+        pushesScreenOff = pushesScreenOff,
+        steadyScreenOff = steadyScreenOff,
     )
 
     @Synchronized
@@ -152,6 +166,7 @@ object WidgetTelemetry {
         steadyUnchanged = 0L
         pushesAdmitted = 0L; pushesGated = 0L; pushesUnchanged = 0L; pushesNoWidget = 0L
         steadyNoWidget = 0L
+        pushesScreenOff = 0L; steadyScreenOff = 0L
         renders = 0L; rendersRedundant = 0L; renderBytes = 0L; renderMs = 0L; renderMsMax = 0L
         lastPushAtMs = 0L
     }
@@ -173,6 +188,8 @@ object WidgetTelemetry {
         val renderMs: Long,
         val renderMsMax: Long,
         val lastPushAgoMs: Long?,
+        val pushesScreenOff: Long = 0L,
+        val steadyScreenOff: Long = 0L,
     ) {
         /**
          * Mean bitmap in bytes, or null before the first render.
@@ -193,7 +210,7 @@ object WidgetTelemetry {
          * Pushes that actually became a widget update: admitted, then neither dropped by
          * [RenderedGate] nor discarded for having no widget to go to.
          */
-        val pushesSent: Long get() = pushesAdmitted - pushesUnchanged - pushesNoWidget
+        val pushesSent: Long get() = pushesAdmitted - pushesUnchanged - pushesNoWidget - pushesScreenOff
 
         /**
          * Widget updates SENT per hour, over the steady window rather than since process start.
@@ -214,7 +231,7 @@ object WidgetTelemetry {
          * that hour, and the rate should say so.
          */
         val pushesPerHour: Double?
-            get() = if (steadyEnough) (steadyPushes - steadyUnchanged - steadyNoWidget) * 3_600_000.0 / steadyMs else null
+            get() = if (steadyEnough) (steadyPushes - steadyUnchanged - steadyNoWidget - steadyScreenOff) * 3_600_000.0 / steadyMs else null
 
         /**
          * Bitmap bytes per hour — the figure the drain question turns on, since this is what crosses a
@@ -266,6 +283,7 @@ object WidgetTelemetry {
             }
             if (pushesUnchanged > 0) parts.add("$pushesUnchanged unchanged")
             if (pushesNoWidget > 0) parts.add("$pushesNoWidget with no widget placed")
+            if (pushesScreenOff > 0) parts.add("$pushesScreenOff saved with the screen off")
             if (rendersRedundant > 0) parts.add("$rendersRedundant redundant")
             return "Widgets:     ${parts.joinToString(" · ")} ($span)"
         }
