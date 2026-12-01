@@ -35,7 +35,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -130,10 +129,13 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
 
     // Keep the realtime HR stream on while this screen is visible (ref-counted in the ViewModel, so
     // navigating to Health Monitor — which also wants it — doesn't stop it). Refresh battery on bond.
-    DisposableEffect(Unit) {
-        viewModel.requestRealtimeHr()
-        onDispose { viewModel.releaseRealtimeHr() }
-    }
+    // Not-Noop (battery): only while visible, so pressing Home on this screen no longer keeps the strap
+    // streaming. A workout started here gets its heart rate through this request, so it keeps it.
+    HoldRealtimeHrWhileVisible(
+        request = { viewModel.requestRealtimeHr() },
+        release = { viewModel.releaseRealtimeHr() },
+        keepWhileHidden = { viewModel.activeWorkout.value != null },
+    )
     LaunchedEffect(live.bonded) {
         if (live.bonded) viewModel.getBattery()
     }

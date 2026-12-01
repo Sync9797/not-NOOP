@@ -34,7 +34,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -135,10 +134,13 @@ fun HealthScreen(
     // Health Monitor shows live HR too, so it must keep the realtime stream on while it's visible —
     // otherwise leaving the Live page stopped the stream and this page froze (issue #18). Ref-counted
     // in the ViewModel, so handing off between Live and here never drops the stream.
-    DisposableEffect(Unit) {
-        vm.requestRealtimeHr()
-        onDispose { vm.releaseRealtimeHr() }
-    }
+    // Not-Noop (battery): only while visible, so pressing Home here no longer keeps the strap streaming.
+    // A workout in progress still holds it, as on Live.
+    HoldRealtimeHrWhileVisible(
+        request = { vm.requestRealtimeHr() },
+        release = { vm.releaseRealtimeHr() },
+        keepWhileHidden = { vm.activeWorkout.value != null },
+    )
 
     // PERF (#scroll-jank): the BLE live state + smoothed bpm tick ~1Hz. Reading them in this body to
     // compute the empty-state gate recomposed the WHOLE Health screen on every HR tick. The body only
