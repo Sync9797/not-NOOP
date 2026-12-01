@@ -83,9 +83,7 @@ internal object CallAlertController {
         }
 
         val ble = (context.applicationContext as? NoopApplication)?.ble ?: return
-        val loops = NotifPrefs.callLoops(context)
-        ble.externalLog("Call buzz: ${buzzCount + 1}/${policy.maxBuzzes}, loops=$loops")
-        ble.buzz(loops)
+        ble.buzz(NotifPrefs.callLoops(context))
         buzzCount += 1
         lastBuzzAtMs = now
         scheduleNext()

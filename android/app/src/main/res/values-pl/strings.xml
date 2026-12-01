@@ -2878,10 +2878,6 @@
     <string name="raw_diag_ecg_probe_running">Na tym pasku może nadal trwać zapis. Werdykt trafia do strap log.</string>
     <string name="today_customize_live_session_availability">Pojawia się dzisiaj, gdy sesje na żywo są włączone w Ustawieniach lub trwa sesja.</string>
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">Dziś po swojemu, tętno dostępne dla każdej aplikacji i język włoski</string>
-    <string name="settings_haptic_clock_reading">Odczyt godziny</string>
-    <string name="settings_haptic_clock_quarters">Kwadranse</string>
-    <string name="settings_haptic_clock_digits">Cyfry</string>
-    <string name="settings_haptic_clock_reading_detail">Kwadranse: jedna wibracja na każdą godzinę, potem jedna na kwadrans (3:25 to 3, pauza, 1). Cyfry: każda cyfra godziny.</string>
     <string name="l10n_app_changelog_not_noop_health_connect_sharing_that_a91ce609">Not-Noop: działające udostępnianie do Health Connect, układy dla tabletów i składanych telefonów oraz łagodniejsze wibracje</string>
     <string name="l10n_app_changelog_stress_and_coach_brief_for_ai_894cea69">Stres i podsumowanie Coacha dla AI Widget Maker</string>
     <string name="stress_after_activity_note">Zacieniowane: godzina po ruchu, gdy tętno może jeszcze opadać.</string>
