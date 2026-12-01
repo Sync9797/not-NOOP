@@ -2841,4 +2841,5 @@
     </plurals>
     <string name="l10n_app_changelog_fixes_from_the_noop_community_7778fd3b">Исправления от сообщества NOOP</string>
     <string name="l10n_app_changelog_steadier_strap_alarms_and_honest_sleep_ecd5a20a">Надёжные будильники браслета и честная эффективность сна</string>
+    <string name="l10n_app_changelog_the_original_noop_vibrations_are_back_e10649fc">Вернулись исходные вибрации NOOP</string>
 </resources>

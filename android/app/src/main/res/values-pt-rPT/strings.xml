@@ -2934,4 +2934,5 @@
     </plurals>
     <string name="l10n_app_changelog_fixes_from_the_noop_community_7778fd3b">Correções da comunidade NOOP</string>
     <string name="l10n_app_changelog_steadier_strap_alarms_and_honest_sleep_ecd5a20a">Alarmes da bracelete mais fiáveis e eficiência do sono correta</string>
+    <string name="l10n_app_changelog_the_original_noop_vibrations_are_back_e10649fc">As vibrações originais do NOOP estão de volta</string>
 </resources>

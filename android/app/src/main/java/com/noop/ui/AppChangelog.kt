@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.4.7"
+    const val CURRENT_VERSION = "12.4.8"
 
     data class Release(
         val version: String,
@@ -37,6 +37,15 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.4.8",
+            title = uiString(R.string.l10n_app_changelog_the_original_noop_vibrations_are_back_e10649fc),
+            date = "December 2026",
+            items = listOf(
+                "**Strap vibrations as in the original NOOP.** Notifications, calls, tap-for-time, Live Session and Intervals buzz the way they do in the original NOOP app again. Not-Noop's own changes to them felt wrong on the wrist.",
+                "**Your own choices stay.** A buzz pattern you picked for an app or category is kept; only the defaults go back.",
+            ),
+        ),
         Release(
             version = "12.4.7",
             title = uiString(R.string.l10n_app_changelog_steadier_strap_alarms_and_honest_sleep_ecd5a20a),
