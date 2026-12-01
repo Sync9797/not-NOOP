@@ -4,12 +4,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -269,16 +265,8 @@ fun LiquidSky(hour: Double? = null, modifier: Modifier = Modifier) {
 
     // Monotonic seconds clock: accumulate raw frame nanos → seconds. Only the sinusoid phase matters
     // (the iOS `now` is seconds-since-reference), so a from-zero accumulator gives the same motion.
-    var seconds by remember { mutableDoubleStateOf(0.0) }
-    LaunchedEffect(Unit) {
-        var last = 0L
-        while (true) {
-            withFrameNanos { frame ->
-                if (last != 0L) seconds += (frame - last) / 1_000_000_000.0
-                last = frame
-            }
-        }
-    }
+    // Not-Noop (battery): 20 fps, the Apple app's TimelineView rate, instead of every display frame.
+    val seconds by rememberCappedSeconds(FrameCap.SKY_FPS)
 
     Canvas(modifier = modifier) {
         renderLiquidSky(hour = h, now = seconds, settle = settle, animate = true)

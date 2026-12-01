@@ -12,12 +12,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.Color
@@ -101,23 +97,12 @@ fun LiquidVessel(
         // One shared tilt source per visible liquid screen — acquire on enter, release on leave (iOS
         // .onAppear/.onDisappear). Keyed on the context so it re-runs if the composition's context changes.
         val context = LocalContext.current
-        DisposableEffect(context) {
-            LiquidMotion.shared.acquire(context)
-            onDispose { LiquidMotion.shared.release() }
-        }
+        HoldLiquidMotionWhileStarted(context)
 
         // Monotonic seconds clock (from-zero accumulator; only the sinusoid phase matters — same as
         // LiquidSky.kt). Drives sim.step + render.
-        var seconds by remember { mutableDoubleStateOf(0.0) }
-        LaunchedEffect(Unit) {
-            var last = 0L
-            while (true) {
-                withFrameNanos { frame ->
-                    if (last != 0L) seconds += (frame - last) / 1_000_000_000.0
-                    last = frame
-                }
-            }
-        }
+        // Not-Noop (battery): redraw at the Apple app's rate, not the panel's (see [FrameCap]).
+        val seconds by rememberCappedSeconds(FrameCap.VESSEL_FPS)
 
         Canvas(
             modifier = modifier
@@ -179,21 +164,10 @@ fun LiquidTube(
         val sim = remember { LiquidSim(target = 0.0) }
 
         val context = LocalContext.current
-        DisposableEffect(context) {
-            LiquidMotion.shared.acquire(context)
-            onDispose { LiquidMotion.shared.release() }
-        }
+        HoldLiquidMotionWhileStarted(context)
 
-        var seconds by remember { mutableDoubleStateOf(0.0) }
-        LaunchedEffect(Unit) {
-            var last = 0L
-            while (true) {
-                withFrameNanos { frame ->
-                    if (last != 0L) seconds += (frame - last) / 1_000_000_000.0
-                    last = frame
-                }
-            }
-        }
+        // Not-Noop (battery): redraw at the Apple app's rate, not the panel's (see [FrameCap]).
+        val seconds by rememberCappedSeconds(FrameCap.TUBE_FPS)
 
         Canvas(modifier = modifier.height(height)) {
             sim.step(now = seconds, tilt = LiquidMotion.shared.tilt, target = frac)
@@ -232,16 +206,8 @@ fun LiquidThread(
     val renderStill = rememberPoseStill()
 
     if (animated && !renderStill) {
-        var seconds by remember { mutableDoubleStateOf(0.0) }
-        LaunchedEffect(Unit) {
-            var last = 0L
-            while (true) {
-                withFrameNanos { frame ->
-                    if (last != 0L) seconds += (frame - last) / 1_000_000_000.0
-                    last = frame
-                }
-            }
-        }
+        // Not-Noop (battery): redraw at the Apple app's rate, not the panel's (see [FrameCap]).
+        val seconds by rememberCappedSeconds(FrameCap.VESSEL_FPS)
         Canvas(modifier = modifier.height(height)) {
             with(LiquidRender) { thread(size = size, values = bpm, now = seconds, tint = tint) }
         }
@@ -249,6 +215,37 @@ fun LiquidThread(
         // One-shot render (no travelling glint / pulse) — `now = 0`.
         Canvas(modifier = modifier.height(height)) {
             with(LiquidRender) { thread(size = size, values = bpm, now = 0.0, tint = tint) }
+        }
+    }
+}
+
+/**
+ * Holds the shared [LiquidMotion] tilt sensor while this liquid view is composed AND the screen is at
+ * least STARTED (Not-Noop, battery). A composition outlives the app going to the background, so a plain
+ * DisposableEffect kept the rotation sensor running at ~50 Hz all day once Today had been opened. This
+ * releases it on ON_STOP and takes it again on ON_START; the frame loop that reads it is paused by
+ * Compose over the same span, so nothing visible changes.
+ */
+@Composable
+private fun HoldLiquidMotionWhileStarted(context: android.content.Context) {
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(context, lifecycleOwner) {
+        var held = false
+        fun hold(want: Boolean) {
+            if (want && !held) {
+                LiquidMotion.shared.acquire(context); held = true
+            } else if (!want && held) {
+                LiquidMotion.shared.release(); held = false
+            }
+        }
+        val observer = androidx.lifecycle.LifecycleEventObserver { owner, _ ->
+            hold(owner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED))
+        }
+        // addObserver replays the current state, so a view composed while STARTED takes the sensor at once.
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            hold(false)
         }
     }
 }

@@ -2,12 +2,6 @@ package com.noop.ui
 
 import com.noop.R
 import androidx.compose.ui.res.stringResource
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -147,18 +141,18 @@ fun Modifier.timeOfDayBackground(
 private fun atmospherePhase(animated: Boolean): Float {
     val renderStill = rememberPoseStill()
     if (!animated || renderStill) return 0f
-    val transition = rememberInfiniteTransition(label = "atmosphere")
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 80_000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = uiString(R.string.l10n_time_of_day_background_atmospherephase_5ce21300),
-    )
-    return phase
+    // Not-Noop (battery): the same linear 80 s restart loop, driven at 20 fps (the Apple app's TimelineView
+    // rate for this background) instead of an infinite transition that redrew on every display frame.
+    val seconds by rememberCappedSeconds(FrameCap.SKY_FPS)
+    return atmospherePhaseAt(seconds)
 }
+
+/** The 0…1 drift phase [seconds] into the loop: linear, restarting every [ATMOSPHERE_LOOP_SEC]. Pure. */
+internal fun atmospherePhaseAt(seconds: Double): Float =
+    ((seconds % ATMOSPHERE_LOOP_SEC) / ATMOSPHERE_LOOP_SEC).toFloat()
+
+/** One slow drift loop, the length the infinite transition used. */
+internal const val ATMOSPHERE_LOOP_SEC = 80.0
 
 // MARK: - Drawing
 

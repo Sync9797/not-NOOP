@@ -186,6 +186,55 @@ fun rememberQuietMotion(): Boolean {
 fun rememberPoseStill(): Boolean =
     rememberReduceMotion() || rememberPowerSaveMode() || rememberQuietMotion()
 
+/**
+ * Not-Noop (battery): the frame-rate caps the Apple app already uses, so an ambient loop does not redraw
+ * on every display frame. Compose has no `TimelineView(minimumInterval:)`, so every `withFrameNanos`
+ * loop here ran at the panel's full rate (60-120 Hz) where iOS draws the same picture at these rates.
+ */
+object FrameCap {
+    /** LiquidVessel / LiquidThread: iOS `minimumInterval: 1.0 / 60.0`. */
+    const val VESSEL_FPS = 60
+
+    /** LiquidTube: iOS `minimumInterval: 1.0 / 30.0`. */
+    const val TUBE_FPS = 30
+
+    /** LiquidSky and the time-of-day atmosphere: iOS `minimumInterval: 1.0 / 20.0`. */
+    const val SKY_FPS = 20
+
+    /** Slack under the cap's interval, so vsync jitter does not drop a 60 Hz panel to every other frame. */
+    private const val JITTER_SEC = 0.002
+
+    /** Whether [pendingSec] of unpublished time is enough to publish a new frame under [maxFps]. Pure. */
+    fun shouldPublish(pendingSec: Double, maxFps: Int): Boolean =
+        pendingSec >= 1.0 / maxFps - JITTER_SEC
+}
+
+/**
+ * A from-zero seconds clock for an animated surface, advanced by the frame loop but published (and so
+ * redrawn) at most [maxFps] times a second ([FrameCap]). Time keeps accumulating between publishes, so
+ * the motion stays on the real clock and only the redraw rate drops. Compose pauses the loop itself
+ * while the app is in the background.
+ */
+@Composable
+fun rememberCappedSeconds(maxFps: Int): androidx.compose.runtime.State<Double> {
+    val seconds = remember { androidx.compose.runtime.mutableDoubleStateOf(0.0) }
+    LaunchedEffect(maxFps) {
+        var last = 0L
+        var pending = 0.0
+        while (true) {
+            androidx.compose.runtime.withFrameNanos { frame ->
+                if (last != 0L) pending += (frame - last) / 1_000_000_000.0
+                last = frame
+                if (FrameCap.shouldPublish(pending, maxFps)) {
+                    seconds.doubleValue += pending
+                    pending = 0.0
+                }
+            }
+        }
+    }
+    return seconds
+}
+
 // MARK: - NoopMotion springs / tokens
 
 object NoopMotion {
