@@ -100,12 +100,13 @@ object WidgetSnapshotStore {
         val keyChanged = PushGate.keyChanged(snap)
         save(app, snap)
         PushGate.markPushed(snap)
-        WidgetShare.ping(app)
-        // Saved (so the trace and a later redraw have it), but not drawn while nobody can see it.
+        // Saved (so the trace and a later redraw have it), but not drawn while nobody can see it. The
+        // companion app's minute ping waits for the same reason; it goes out with the owed redraw.
         if (!PushGate.redrawNow(keyChanged, screenOn)) {
             WidgetTelemetry.notePushScreenOff()
             return
         }
+        WidgetShare.ping(app)
 
         val standardIds = runCatching {
             GlanceAppWidgetManager(app).getGlanceIds(NoopGlanceWidget::class.java)
