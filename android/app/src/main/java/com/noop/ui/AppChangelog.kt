@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.4.9"
+    const val CURRENT_VERSION = "12.4.10"
 
     data class Release(
         val version: String,
@@ -37,6 +37,15 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.4.10",
+            title = uiString(R.string.l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2),
+            date = "December 2026",
+            items = listOf(
+                "**Sync every hour.** A new switch in Settings, under Keep connected in the background, syncs with your strap once an hour instead of every 15 minutes. Your phone wakes far less often in the background. Nothing is lost, and opening NOOP still syncs straight away.",
+                "**Quieter with the screen off.** The AI Widget Maker companion is no longer woken every minute for the heart rate while your screen is off.",
+            ),
+        ),
         Release(
             version = "12.4.9",
             title = uiString(R.string.l10n_app_changelog_easier_on_your_phone_s_battery_ea987388),

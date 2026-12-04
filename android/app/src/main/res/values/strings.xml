@@ -2975,4 +2975,5 @@
     <string name="l10n_app_changelog_easier_on_your_phone_s_battery_ea987388">Easier on your phone\'s battery</string>
     <string name="hourly_sync_title">Sync every hour</string>
     <string name="hourly_sync_desc">Saves phone battery: NOOP syncs with your strap once an hour instead of every 15 minutes. Nothing is lost, because the strap keeps everything until it syncs, and opening NOOP still syncs straight away. Scores update less often in the background.</string>
+    <string name="l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2">Sync every hour to save battery</string>
 </resources>

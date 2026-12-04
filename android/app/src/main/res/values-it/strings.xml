@@ -2914,4 +2914,5 @@
     <string name="l10n_app_changelog_easier_on_your_phone_s_battery_ea987388">Più leggero sulla batteria del telefono</string>
     <string name="hourly_sync_title">Sincronizza ogni ora</string>
     <string name="hourly_sync_desc">Risparmia la batteria del telefono: NOOP si sincronizza con la tua fascia una volta all\'ora invece che ogni 15 minuti. Non si perde nulla, perché la fascia conserva tutto fino alla sincronizzazione, e aprendo NOOP si sincronizza subito. I punteggi si aggiornano meno spesso in background.</string>
+    <string name="l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2">Sincronizza ogni ora per risparmiare batteria</string>
 </resources>

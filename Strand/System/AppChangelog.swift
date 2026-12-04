@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.4.9"
+    static let currentVersion = "12.4.10"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,15 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.4.10",
+            title: "Sync every hour to save battery",
+            date: "December 2026",
+            items: [
+                "**Sync every hour.** A new switch in Settings, under Keep connected in the background, syncs with your strap once an hour instead of every 15 minutes. Your phone wakes far less often in the background. Nothing is lost, and opening NOOP still syncs straight away.",
+                "**Quieter with the screen off.** The AI Widget Maker companion is no longer woken every minute for the heart rate while your screen is off.",
+            ]
+        ),
         Release(
             version: "12.4.9",
             title: "Easier on your phone's battery",

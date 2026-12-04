@@ -2845,4 +2845,5 @@
     <string name="l10n_app_changelog_easier_on_your_phone_s_battery_ea987388">Бережнее к батарее телефона</string>
     <string name="hourly_sync_title">Синхронизировать раз в час</string>
     <string name="hourly_sync_desc">Экономит батарею телефона: NOOP синхронизируется с браслетом раз в час, а не каждые 15 минут. Ничего не теряется: браслет хранит всё до синхронизации, а при открытии NOOP синхронизация идёт сразу. В фоне оценки обновляются реже.</string>
+    <string name="l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2">Синхронизация раз в час для экономии батареи</string>
 </resources>

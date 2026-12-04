@@ -2946,4 +2946,5 @@
     <string name="l10n_app_changelog_easier_on_your_phone_s_battery_ea987388">Más suave con la batería del móvil</string>
     <string name="hourly_sync_title">Sincronizar cada hora</string>
     <string name="hourly_sync_desc">Ahorra batería del móvil: NOOP se sincroniza con tu banda una vez por hora en lugar de cada 15 minutos. No se pierde nada, porque la banda guarda todo hasta sincronizar, y al abrir NOOP se sincroniza al momento. Las puntuaciones se actualizan con menos frecuencia en segundo plano.</string>
+    <string name="l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2">Sincroniza cada hora para ahorrar batería</string>
 </resources>
