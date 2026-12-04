@@ -2964,4 +2964,6 @@
     <string name="l10n_app_changelog_steadier_strap_alarms_and_honest_sleep_ecd5a20a">Pewniejsze alarmy opaski i rzetelna wydajność snu</string>
     <string name="l10n_app_changelog_the_original_noop_vibrations_are_back_e10649fc">Wracają oryginalne wibracje NOOP</string>
     <string name="l10n_app_changelog_easier_on_your_phone_s_battery_ea987388">Oszczędniej dla baterii telefonu</string>
+    <string name="hourly_sync_title">Synchronizuj co godzinę</string>
+    <string name="hourly_sync_desc">Oszczędza baterię telefonu: NOOP synchronizuje się z opaską raz na godzinę zamiast co 15 minut. Nic nie ginie, bo opaska przechowuje wszystko do synchronizacji, a otwarcie NOOP od razu synchronizuje. Wyniki w tle aktualizują się rzadziej.</string>
 </resources>

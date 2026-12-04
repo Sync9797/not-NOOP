@@ -2936,4 +2936,6 @@
     <string name="l10n_app_changelog_steadier_strap_alarms_and_honest_sleep_ecd5a20a">Alarmes da bracelete mais fiáveis e eficiência do sono correta</string>
     <string name="l10n_app_changelog_the_original_noop_vibrations_are_back_e10649fc">As vibrações originais do NOOP estão de volta</string>
     <string name="l10n_app_changelog_easier_on_your_phone_s_battery_ea987388">Mais leve para a bateria do telemóvel</string>
+    <string name="hourly_sync_title">Sincronizar a cada hora</string>
+    <string name="hourly_sync_desc">Poupa a bateria do telemóvel: o NOOP sincroniza com a tua bracelete uma vez por hora em vez de a cada 15 minutos. Nada se perde, porque a bracelete guarda tudo até sincronizar, e abrir o NOOP sincroniza logo. As pontuações atualizam menos vezes em segundo plano.</string>
 </resources>

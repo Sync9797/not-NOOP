@@ -1441,9 +1441,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // independent of the Power-saving master, and its own toggle so a field report can tell the two
         // apart (they have opposite battery profiles). No-op unless on.
         ble.setFastLinkPhy(NoopPrefs.fastLinkPhy(appContext))
-        // Low refresh is a sub-option too: only in effect while the master is on. Unlike the levers
-        // around it, it is NOT battery-gated once chosen — it moves the BASE cadence to hourly.
-        ble.setLowRefreshMode(on && NoopPrefs.lowRefresh(appContext))
+        // Not-Noop: "Sync every hour" (the low refresh pref) is its own Settings switch now, NOT gated on the
+        // Power-saving master. It moves the BASE cadence to hourly at any charge, which saves the phone's
+        // battery as much as the strap's; the battery-gated stretch below still applies on top of it.
+        ble.setLowRefreshMode(NoopPrefs.lowRefresh(appContext))
         ble.setLowBatteryOffloadThrottle(if (on) NoopPrefs.powerSavingBatteryPct(appContext) else 0)
         // HRV pause is a sub-option: only effective while the master is on (defaults on when it is), and
         // now battery-%-aware like the offload lever — pass the same threshold.
@@ -1465,7 +1466,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         applyPowerSaving()
     }
 
-    /** Flip "Low refresh" (Settings). Persists + applies immediately. */
+    /** Flip "Sync every hour" (Settings, the low refresh pref). Persists + applies immediately. */
     fun setLowRefresh(enabled: Boolean) {
         NoopPrefs.setLowRefresh(appContext, enabled)
         applyPowerSaving()

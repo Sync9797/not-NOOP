@@ -31,8 +31,9 @@ import kotlin.math.roundToInt
  *
  * The controls, their prefs and their wiring are UNCHANGED: [AppViewModel.applyPowerSaving] still reads
  * every value from [NoopPrefs], so moving the surface cannot alter behaviour. The master gates the
- * sub-options — the threshold slider, "Pause HRV capture" and "Low refresh" only appear (and only apply)
- * while Power saving is on.
+ * sub-options — the threshold slider and "Pause HRV capture" only appear (and only apply) while Power
+ * saving is on. Not-Noop: "Low refresh" (hourly sync) moved to Settings as "Sync every hour", where it no
+ * longer depends on this master, since it saves the PHONE's battery as much as the strap's.
  */
 @Composable
 fun PowerSavingScreen(vm: AppViewModel) {
@@ -40,7 +41,6 @@ fun PowerSavingScreen(vm: AppViewModel) {
     var powerSaving by remember { mutableStateOf(NoopPrefs.powerSaving(context)) }
     var powerSavingBatteryPct by remember { mutableStateOf(NoopPrefs.powerSavingBatteryPct(context)) }
     var pauseHrvOnPowerSave by remember { mutableStateOf(NoopPrefs.pauseHrvOnPowerSave(context)) }
-    var lowRefresh by remember { mutableStateOf(NoopPrefs.lowRefresh(context)) }
 
     ScreenScaffold(
         title = stringResource(R.string.power_saving),
@@ -129,36 +129,6 @@ fun PowerSavingScreen(vm: AppViewModel) {
                     onCheckedChange = {
                         pauseHrvOnPowerSave = it
                         vm.setPauseHrvOnPowerSave(it)
-                    },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Palette.surfaceBase,
-                        checkedTrackColor = Palette.accent,
-                        uncheckedThumbColor = Palette.textSecondary,
-                        uncheckedTrackColor = Palette.surfaceInset,
-                        uncheckedBorderColor = Palette.hairline,
-                    ),
-                )
-            }
-            SettingsRowDivider()
-            // Low refresh: a sub-option that applies at ANY charge, not just below the threshold.
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.power_saving_low_refresh), style = NoopType.subhead, color = Palette.textPrimary)
-                    Text(
-                        stringResource(R.string.power_saving_low_refresh_desc),
-                        style = NoopType.footnote,
-                        color = Palette.textTertiary,
-                    )
-                }
-                Switch(
-                    checked = lowRefresh,
-                    onCheckedChange = {
-                        lowRefresh = it
-                        vm.setLowRefresh(it)
                     },
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = Palette.surfaceBase,

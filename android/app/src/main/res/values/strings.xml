@@ -2973,4 +2973,6 @@
     <string name="l10n_app_changelog_steadier_strap_alarms_and_honest_sleep_ecd5a20a">Steadier strap alarms and honest sleep efficiency</string>
     <string name="l10n_app_changelog_the_original_noop_vibrations_are_back_e10649fc">The original NOOP vibrations are back</string>
     <string name="l10n_app_changelog_easier_on_your_phone_s_battery_ea987388">Easier on your phone\'s battery</string>
+    <string name="hourly_sync_title">Sync every hour</string>
+    <string name="hourly_sync_desc">Saves phone battery: NOOP syncs with your strap once an hour instead of every 15 minutes. Nothing is lost, because the strap keeps everything until it syncs, and opening NOOP still syncs straight away. Scores update less often in the background.</string>
 </resources>

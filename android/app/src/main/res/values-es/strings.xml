@@ -2944,4 +2944,6 @@
     <string name="l10n_app_changelog_steadier_strap_alarms_and_honest_sleep_ecd5a20a">Alarmas de la banda más fiables y una eficiencia del sueño fiel</string>
     <string name="l10n_app_changelog_the_original_noop_vibrations_are_back_e10649fc">Vuelven las vibraciones originales de NOOP</string>
     <string name="l10n_app_changelog_easier_on_your_phone_s_battery_ea987388">Más suave con la batería del móvil</string>
+    <string name="hourly_sync_title">Sincronizar cada hora</string>
+    <string name="hourly_sync_desc">Ahorra batería del móvil: NOOP se sincroniza con tu banda una vez por hora en lugar de cada 15 minutos. No se pierde nada, porque la banda guarda todo hasta sincronizar, y al abrir NOOP se sincroniza al momento. Las puntuaciones se actualizan con menos frecuencia en segundo plano.</string>
 </resources>

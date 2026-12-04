@@ -396,7 +396,8 @@ object NoopPrefs {
         of(context).edit().putBoolean(KEY_POWER_SAVING, enabled).apply()
     }
 
-    /** "Low refresh": sub-option of Power saving. Hourly background sync at ANY strap charge. Default off. */
+    /** "Sync every hour" (Settings; key kept as low refresh): hourly background sync at ANY strap charge, on
+     *  its own and no longer a sub-option of Power saving (Not-Noop). Default off. */
     fun lowRefresh(context: Context): Boolean =
         of(context).getBoolean(KEY_LOW_REFRESH, false)
 
