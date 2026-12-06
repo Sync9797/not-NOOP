@@ -2002,10 +2002,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         com.noop.data.NapStore.pending(appContext)
 
     /** Accept a detected nap: persist it as a manual nap session (the SAME #508 overlap-guarded path) and
-     *  drop it from the review queue. Returns the still-pending list for the UI to re-render. */
+     *  drop it from the review queue. Returns the still-pending list for the UI to re-render.
+     *
+     *  Not-Noop: the card used to be dropped only AFTER [rescoreAfterEdit], a full multi-day pass that
+     *  queues behind any pass already running (the post-sync re-score, the history repair). So the check
+     *  looked dead for as long as that took, and leaving the screen cancelled the caller's coroutine before
+     *  the drop ran, leaving the card for good while the nap itself was already saved. Now the nap is saved,
+     *  the card goes at once, and the re-score runs in [viewModelScope], where leaving the screen cannot
+     *  cancel it. A refused window keeps the card (and says so in the log) instead of vanishing silently. */
     suspend fun acceptDetectedNap(candidate: com.noop.analytics.NapCandidate): List<com.noop.analytics.NapCandidate> {
-        addManualNap(candidate.start, candidate.end)
-        return com.noop.data.NapStore.remove(appContext, com.noop.data.NapStore.idFor(candidate))
+        val saved = runCatching { repository.addManualNap(deviceId, candidate.start, candidate.end) }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+            .getOrDefault(false)
+        if (!saved) {
+            ble.externalLog("Nap review: could not add the detected nap (${candidate.durationS / 60} min); kept for review.")
+            return com.noop.data.NapStore.pending(appContext)
+        }
+        ble.externalLog("Nap review: added the detected nap (${candidate.durationS / 60} min) to Sleep.")
+        val remaining = com.noop.data.NapStore.remove(appContext, com.noop.data.NapStore.idFor(candidate))
+        viewModelScope.launch { rescoreAfterEdit() }
+        return remaining
     }
 
     /** Dismiss a detected nap: drop it AND remember the window so a re-detect can't re-queue it. */

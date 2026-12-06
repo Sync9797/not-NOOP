@@ -1094,14 +1094,18 @@ class WhoopRepository(
      *  once the raw lands. Written under the COMPUTED source as its OWN separate session
      *  (userEdited = true, startTsAdjusted = null), so the recompute overlap guard preserves it and it is
      *  NEVER folded into the night's main sleep (which would mislabel the awake daytime gap as light
-     *  sleep). Purely additive , the DAO's IGNORE-on-conflict makes a same-onset add a no-op. */
-    suspend fun addManualNap(strapDeviceId: String, startTs: Long, endTs: Long) {
+     *  sleep). Purely additive , the DAO's IGNORE-on-conflict makes a same-onset add a no-op.
+     *
+     *  Returns false only when the window is refused (inverted, longer than a day, or in the future);
+     *  true when the nap is now in the store, which includes a same-onset add that was already there.
+     *  (Not-Noop: lets the detected-nap review know whether it can let the card go.) */
+    suspend fun addManualNap(strapDeviceId: String, startTs: Long, endTs: Long): Boolean {
         // #940 belt-and-braces (same rule as updateSleepSessionTimes): a manually-added session
         // can't end in the future or invert; a future nap would otherwise own the tab's newest day
         // as an all-awake phantom exactly like the bad edit did. The clamped end is used verbatim.
         val (safeStartTs, safeEndTs) = com.noop.analytics.SleepEditGuard.clampedEditWindow(
             startTs, endTs, System.currentTimeMillis() / 1000L,
-        ) ?: return
+        ) ?: return false
         val computedId = computedDeviceId(strapDeviceId)
         val stagesJSON = com.noop.analytics.SleepStageHealer.restageFromRaw(this, strapDeviceId, safeStartTs, safeEndTs)
             ?: com.noop.analytics.AnalyticsEngine.encodeStages(
@@ -1118,6 +1122,7 @@ class WhoopRepository(
                 startTsAdjusted = null,
             ),
         )
+        return true
     }
 
     /** Asleep fraction (light+deep+rem ÷ total in-bed) of a segment-array [stagesJSON], or null when the
