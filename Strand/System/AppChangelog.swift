@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.4.10"
+    static let currentVersion = "12.4.11"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,14 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.4.11",
+            title: "Keeping a detected nap works",
+            date: "December 2026",
+            items: [
+                "**The green check keeps a detected nap.** Tapping it adds the nap to Sleep and clears the card straight away. It used to wait for a full re-score first, so it looked like nothing happened, and the card could stay for good.",
+            ]
+        ),
         Release(
             version: "12.4.10",
             title: "Sync every hour to save battery",

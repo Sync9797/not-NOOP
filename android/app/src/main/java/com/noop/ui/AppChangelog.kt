@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.4.10"
+    const val CURRENT_VERSION = "12.4.11"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.4.11",
+            title = uiString(R.string.l10n_app_changelog_keeping_a_detected_nap_works_2f8d14d5),
+            date = "December 2026",
+            items = listOf(
+                "**The green check keeps a detected nap.** Tapping it adds the nap to Sleep and clears the card straight away. It used to wait for a full re-score first, so it looked like nothing happened, and the card could stay for good.",
+            ),
+        ),
         Release(
             version = "12.4.10",
             title = uiString(R.string.l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2),

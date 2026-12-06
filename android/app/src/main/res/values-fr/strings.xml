@@ -2946,4 +2946,5 @@
     <string name="hourly_sync_title">Synchroniser toutes les heures</string>
     <string name="hourly_sync_desc">Économise la batterie du téléphone : NOOP se synchronise avec ton bracelet une fois par heure au lieu de toutes les 15 minutes. Rien n\'est perdu, car le bracelet garde tout jusqu\'à la synchronisation, et ouvrir NOOP synchronise tout de suite. Les scores se mettent à jour moins souvent en arrière-plan.</string>
     <string name="l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2">Synchroniser toutes les heures pour économiser la batterie</string>
+    <string name="l10n_app_changelog_keeping_a_detected_nap_works_2f8d14d5">Garder une sieste détectée fonctionne</string>
 </resources>
