@@ -4975,6 +4975,21 @@ class WhoopBleClient(
                 if (decision.verdict == NapVerdict.NAP && decision.candidate != null &&
                     decision.candidate.end > highWater
                 ) {
+                    // Not-Noop: never offer part of a recorded sleep (see NapNightGuard). A read failure
+                    // offers nothing rather than risk queuing a night's tail.
+                    val partOfSleep = runCatching {
+                        NapNightGuard.belongsToSleep(
+                            decision.candidate.start, decision.candidate.end,
+                            NapNightGuard.recordedSleepNear(
+                                repository, deviceId, decision.candidate.start, decision.candidate.end,
+                            ),
+                        )
+                    }.getOrDefault(true)
+                    if (partOfSleep) {
+                        NapPrefs.setHighWaterTs(context, decision.candidate.end)
+                        log("Nap detection: a still stretch overlapping or just after a recorded sleep was not offered as a nap.")
+                        return@launch
+                    }
                     val queued = NapStore.enqueue(context, decision.candidate, nowSec)
                     // Advance the mark past this nap's window so the same window isn't re-judged on the next
                     // overlapping offload — whether or not it newly queued (a dup the user already saw or

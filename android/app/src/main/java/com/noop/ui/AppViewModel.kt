@@ -2011,6 +2011,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  the card goes at once, and the re-score runs in [viewModelScope], where leaving the screen cannot
      *  cancel it. A refused window keeps the card (and says so in the log) instead of vanishing silently. */
     suspend fun acceptDetectedNap(candidate: com.noop.analytics.NapCandidate): List<com.noop.analytics.NapCandidate> {
+        // Not-Noop: a card queued before NapNightGuard existed can still be the tail of a night. Saving it
+        // would be a hand-edited session that stops the night from ever being re-detected whole, so it is
+        // let go without saving. A read failure keeps the card rather than guessing.
+        val partOfSleep = runCatching {
+            com.noop.ble.NapNightGuard.belongsToSleep(
+                candidate.start, candidate.end,
+                com.noop.ble.NapNightGuard.recordedSleepNear(repository, deviceId, candidate.start, candidate.end),
+            )
+        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+        if (partOfSleep.isFailure) return com.noop.data.NapStore.pending(appContext)
+        if (partOfSleep.getOrDefault(false)) {
+            ble.externalLog("Nap review: the kept nap was part of a recorded sleep, so it was not added.")
+            return com.noop.data.NapStore.dismiss(appContext, com.noop.data.NapStore.idFor(candidate))
+        }
         val saved = runCatching { repository.addManualNap(deviceId, candidate.start, candidate.end) }
             .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
             .getOrDefault(false)
