@@ -2916,4 +2916,5 @@
     <string name="hourly_sync_desc">节省手机电量：NOOP 每小时与手环同步一次，而不是每 15 分钟一次。不会丢失任何数据，手环会保存所有数据直到同步；打开 NOOP 时仍会立即同步。后台评分更新频率会降低。</string>
     <string name="l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2">每小时同步，节省电量</string>
     <string name="l10n_app_changelog_keeping_a_detected_nap_works_2f8d14d5">保留检测到的小睡现已正常</string>
+    <string name="l10n_app_changelog_nights_no_longer_end_an_hour_6fd145b1">夜间睡眠不再提前一小时结束</string>
 </resources>

@@ -2968,4 +2968,5 @@
     <string name="hourly_sync_desc">Oszczędza baterię telefonu: NOOP synchronizuje się z opaską raz na godzinę zamiast co 15 minut. Nic nie ginie, bo opaska przechowuje wszystko do synchronizacji, a otwarcie NOOP od razu synchronizuje. Wyniki w tle aktualizują się rzadziej.</string>
     <string name="l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2">Synchronizuj co godzinę, by oszczędzać baterię</string>
     <string name="l10n_app_changelog_keeping_a_detected_nap_works_2f8d14d5">Zachowanie wykrytej drzemki działa</string>
+    <string name="l10n_app_changelog_nights_no_longer_end_an_hour_6fd145b1">Noce nie kończą się już godzinę za wcześnie</string>
 </resources>

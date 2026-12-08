@@ -2940,4 +2940,5 @@
     <string name="hourly_sync_desc">Poupa a bateria do telemóvel: o NOOP sincroniza com a tua bracelete uma vez por hora em vez de a cada 15 minutos. Nada se perde, porque a bracelete guarda tudo até sincronizar, e abrir o NOOP sincroniza logo. As pontuações atualizam menos vezes em segundo plano.</string>
     <string name="l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2">Sincronizar a cada hora para poupar bateria</string>
     <string name="l10n_app_changelog_keeping_a_detected_nap_works_2f8d14d5">Guardar uma sesta detetada funciona</string>
+    <string name="l10n_app_changelog_nights_no_longer_end_an_hour_6fd145b1">As noites já não terminam uma hora mais cedo</string>
 </resources>

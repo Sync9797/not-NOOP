@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.4.11"
+    static let currentVersion = "12.4.12"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,15 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.4.12",
+            title: "Nights no longer end an hour early",
+            date: "December 2026",
+            items: [
+                "**Nap detection leaves your nights alone.** It could offer the last stretch of your night as a nap, and keeping it stopped NOOP from fixing a night that had been cut short, so wake times showed about an hour early. Stretches that are part of a recorded sleep are no longer offered.",
+                "**Fixing a night that was cut short.** If a night ends early with a short nap right after it, delete that nap in Sleep. The night grows back to your real wake time a moment later.",
+            ]
+        ),
         Release(
             version: "12.4.11",
             title: "Keeping a detected nap works",

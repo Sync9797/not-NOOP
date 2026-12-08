@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.4.11"
+    const val CURRENT_VERSION = "12.4.12"
 
     data class Release(
         val version: String,
@@ -37,6 +37,15 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.4.12",
+            title = uiString(R.string.l10n_app_changelog_nights_no_longer_end_an_hour_6fd145b1),
+            date = "December 2026",
+            items = listOf(
+                "**Nap detection leaves your nights alone.** It could offer the last stretch of your night as a nap, and keeping it stopped NOOP from fixing a night that had been cut short, so wake times showed about an hour early. Stretches that are part of a recorded sleep are no longer offered.",
+                "**Fixing a night that was cut short.** If a night ends early with a short nap right after it, delete that nap in Sleep. The night grows back to your real wake time a moment later.",
+            ),
+        ),
         Release(
             version = "12.4.11",
             title = uiString(R.string.l10n_app_changelog_keeping_a_detected_nap_works_2f8d14d5),
