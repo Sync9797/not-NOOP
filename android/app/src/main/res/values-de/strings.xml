@@ -2962,4 +2962,13 @@
     <string name="l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2">Stündlich synchronisieren, um Akku zu sparen</string>
     <string name="l10n_app_changelog_keeping_a_detected_nap_works_2f8d14d5">Erkannte Nickerchen lassen sich behalten</string>
     <string name="l10n_app_changelog_nights_no_longer_end_an_hour_6fd145b1">Nächte enden nicht mehr eine Stunde zu früh</string>
+    <string name="strap_alarm_readback_asking">Frage das Band…</string>
+    <string name="strap_alarm_readback_stored">Auf dem Band ist ein Wecker für %1$s gespeichert.</string>
+    <string name="strap_alarm_readback_last_sent">NOOP hat ihn zuletzt auf %1$s gestellt.</string>
+    <string name="strap_alarm_readback_none">Auf dem Band ist kein Wecker gespeichert.</string>
+    <string name="strap_alarm_readback_unreadable">Das Band hat geantwortet, aber NOOP kann die Antwort nicht lesen. Die Rohdaten stehen im Band-Protokoll.</string>
+    <string name="strap_alarm_readback_no_answer">Das Band hat nicht geantwortet. Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="strap_alarm_readback_not_connected">Verbinde zuerst dein Band.</string>
+    <string name="bug_report_preparing">Band-Protokoll wird vorbereitet…</string>
+    <string name="bug_report_failed">Der Fehlerbericht konnte nicht erstellt werden (%1$s). Einstellungen › Band-Protokoll teilen funktioniert weiterhin.</string>
 </resources>

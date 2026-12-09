@@ -2941,4 +2941,13 @@
     <string name="l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2">Sincronizar a cada hora para poupar bateria</string>
     <string name="l10n_app_changelog_keeping_a_detected_nap_works_2f8d14d5">Guardar uma sesta detetada funciona</string>
     <string name="l10n_app_changelog_nights_no_longer_end_an_hour_6fd145b1">As noites já não terminam uma hora mais cedo</string>
+    <string name="strap_alarm_readback_asking">A perguntar à bracelete…</string>
+    <string name="strap_alarm_readback_stored">A bracelete tem um alarme guardado para %1$s.</string>
+    <string name="strap_alarm_readback_last_sent">O NOOP definiu-o pela última vez para %1$s.</string>
+    <string name="strap_alarm_readback_none">A bracelete não tem nenhum alarme guardado.</string>
+    <string name="strap_alarm_readback_unreadable">A bracelete respondeu, mas o NOOP não consegue ler a resposta. A resposta em bruto está no registo da bracelete.</string>
+    <string name="strap_alarm_readback_no_answer">A bracelete não respondeu. Confirma que está ligada e tenta outra vez.</string>
+    <string name="strap_alarm_readback_not_connected">Liga primeiro a tua bracelete.</string>
+    <string name="bug_report_preparing">A preparar o registo da bracelete…</string>
+    <string name="bug_report_failed">Não foi possível criar o relatório de erro (%1$s). Definições › Partilhar registo da bracelete continua a funcionar.</string>
 </resources>

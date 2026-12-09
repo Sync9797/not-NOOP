@@ -4205,7 +4205,9 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(uiString(R.string.l10n_settings_screen_support_contact_f4c31b01), style = NoopType.headline, color = Palette.textPrimary)
+                            // Not-Noop: named for what it does. "Support & contact" hid that this is where the
+                            // bug report (with the strap log) starts.
+                            Text(uiString(R.string.bug_report_title), style = NoopType.headline, color = Palette.textPrimary)
                             Text(
                                 uiString(R.string.l10n_settings_screen_questions_feedback_bugs_support_email_ed10662a, SUPPORT_LABEL),
                                 style = NoopType.footnote,
@@ -4234,8 +4236,15 @@ fun SettingsScreen(
                 confirmButton = {
                     TextButton(onClick = {
                         showBugReport = false
+                        // Not-Noop: say something at once, build the log off the main thread (rendering it can
+                        // read earlier runs from disk), and report a failure instead of ending silently, which
+                        // is what "nothing happened" looked like.
+                        Toast.makeText(context, uiString(R.string.bug_report_preparing), Toast.LENGTH_SHORT).show()
                         scope.launch {
-                            val logText = vm.ble.exportLogText()
+                          try {
+                            val logText = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                vm.ble.exportLogText()
+                            }
                             val saved = LogExport.saveStrapLogToDownloads(context, logText)
                             val active = runCatching {
                                 vm.pairedDevices().firstOrNull { it.id == vm.activeStrapId }
@@ -4261,6 +4270,15 @@ fun SettingsScreen(
                             } catch (_: ActivityNotFoundException) {
                                 Toast.makeText(context, SUPPORT_LABEL, Toast.LENGTH_LONG).show()
                             }
+                          } catch (c: kotlinx.coroutines.CancellationException) {
+                            throw c
+                          } catch (t: Throwable) {
+                            Toast.makeText(
+                                context,
+                                uiString(R.string.bug_report_failed, t.javaClass.simpleName),
+                                Toast.LENGTH_LONG,
+                            ).show()
+                          }
                         }
                     }) {
                         Text(uiString(R.string.bug_report_continue), color = Palette.accent)

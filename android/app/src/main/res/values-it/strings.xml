@@ -2917,4 +2917,13 @@
     <string name="l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2">Sincronizza ogni ora per risparmiare batteria</string>
     <string name="l10n_app_changelog_keeping_a_detected_nap_works_2f8d14d5">Tenere un pisolino rilevato funziona</string>
     <string name="l10n_app_changelog_nights_no_longer_end_an_hour_6fd145b1">Le notti non finiscono più un\'ora prima</string>
+    <string name="strap_alarm_readback_asking">Chiedo alla fascia…</string>
+    <string name="strap_alarm_readback_stored">La fascia ha una sveglia salvata per %1$s.</string>
+    <string name="strap_alarm_readback_last_sent">NOOP l\'ha impostata l\'ultima volta per %1$s.</string>
+    <string name="strap_alarm_readback_none">La fascia non ha sveglie salvate.</string>
+    <string name="strap_alarm_readback_unreadable">La fascia ha risposto, ma NOOP non riesce a leggere la risposta. La risposta grezza è nel registro della fascia.</string>
+    <string name="strap_alarm_readback_no_answer">La fascia non ha risposto. Verifica che sia collegata e riprova.</string>
+    <string name="strap_alarm_readback_not_connected">Collega prima la tua fascia.</string>
+    <string name="bug_report_preparing">Preparo il registro della fascia…</string>
+    <string name="bug_report_failed">Impossibile creare la segnalazione (%1$s). Impostazioni › Condividi registro della fascia funziona ancora.</string>
 </resources>

@@ -2917,4 +2917,13 @@
     <string name="l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2">每小时同步，节省电量</string>
     <string name="l10n_app_changelog_keeping_a_detected_nap_works_2f8d14d5">保留检测到的小睡现已正常</string>
     <string name="l10n_app_changelog_nights_no_longer_end_an_hour_6fd145b1">夜间睡眠不再提前一小时结束</string>
+    <string name="strap_alarm_readback_asking">正在询问手环…</string>
+    <string name="strap_alarm_readback_stored">手环上存储的闹钟时间为 %1$s。</string>
+    <string name="strap_alarm_readback_last_sent">NOOP 上次设置的时间为 %1$s。</string>
+    <string name="strap_alarm_readback_none">手环上没有存储闹钟。</string>
+    <string name="strap_alarm_readback_unreadable">手环已回复，但 NOOP 无法读取其回复。原始回复已记录在手环日志中。</string>
+    <string name="strap_alarm_readback_no_answer">手环没有回复。请确认已连接后重试。</string>
+    <string name="strap_alarm_readback_not_connected">请先连接手环。</string>
+    <string name="bug_report_preparing">正在准备手环日志…</string>
+    <string name="bug_report_failed">无法创建错误报告（%1$s）。设置 › 分享手环日志仍然可用。</string>
 </resources>

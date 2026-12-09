@@ -398,6 +398,11 @@ private fun StrapAlarmCard(vm: AppViewModel) {
                             style = NoopType.footnote, color = Palette.textTertiary,
                         )
                     }
+                    // Not-Noop: the strap's answer on the card itself (it used to go only to the log, so the
+                    // button looked like it did nothing). Shown beside what NOOP last sent, so an alarm stored
+                    // for a different time than the one set here is visible at a glance.
+                    val readback by vm.ble.strapAlarmReadback.collectAsStateWithLifecycle()
+                    readback?.let { StrapAlarmReadbackLine(it) }
                 }
             }
         }
@@ -700,6 +705,34 @@ private fun SkipNextAlarmRow(
             )
         }
     }
+}
+
+/** One line saying what the strap reported (Not-Noop; see [com.noop.ble.StrapAlarmReadback]). */
+@Composable
+private fun StrapAlarmReadbackLine(readback: com.noop.ble.StrapAlarmReadback) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val fmt = java.text.SimpleDateFormat("EEE d MMM, HH:mm", java.util.Locale.getDefault())
+    fun at(epochSec: Long) = fmt.format(java.util.Date(epochSec * 1000L))
+    val (text, warn) = when (readback) {
+        com.noop.ble.StrapAlarmReadback.Asking -> uiString(R.string.strap_alarm_readback_asking) to false
+        is com.noop.ble.StrapAlarmReadback.Stored -> {
+            val sent = remember(readback) {
+                NoopPrefs.of(context).getLong("alarm.lastArmSentEpoch", 0L).takeIf { it > 0L }
+            }
+            val stored = uiString(R.string.strap_alarm_readback_stored, at(readback.epochSec))
+            val line = if (sent != null) stored + " " + uiString(R.string.strap_alarm_readback_last_sent, at(sent)) else stored
+            line to (sent != null && sent != readback.epochSec)
+        }
+        com.noop.ble.StrapAlarmReadback.NoAlarm -> uiString(R.string.strap_alarm_readback_none) to false
+        com.noop.ble.StrapAlarmReadback.Unreadable -> uiString(R.string.strap_alarm_readback_unreadable) to true
+        com.noop.ble.StrapAlarmReadback.NoAnswer -> uiString(R.string.strap_alarm_readback_no_answer) to true
+        com.noop.ble.StrapAlarmReadback.NotConnected -> uiString(R.string.strap_alarm_readback_not_connected) to true
+    }
+    Text(
+        text,
+        style = NoopType.subhead,
+        color = if (warn) Palette.statusWarning else Palette.textPrimary,
+    )
 }
 
 // MARK: - Helpers

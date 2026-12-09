@@ -2948,4 +2948,13 @@
     <string name="l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2">Synchroniser toutes les heures pour économiser la batterie</string>
     <string name="l10n_app_changelog_keeping_a_detected_nap_works_2f8d14d5">Garder une sieste détectée fonctionne</string>
     <string name="l10n_app_changelog_nights_no_longer_end_an_hour_6fd145b1">Les nuits ne se terminent plus une heure trop tôt</string>
+    <string name="strap_alarm_readback_asking">Interrogation du bracelet…</string>
+    <string name="strap_alarm_readback_stored">Le bracelet a une alarme enregistrée pour %1$s.</string>
+    <string name="strap_alarm_readback_last_sent">NOOP l\'a réglée en dernier pour %1$s.</string>
+    <string name="strap_alarm_readback_none">Le bracelet n\'a aucune alarme enregistrée.</string>
+    <string name="strap_alarm_readback_unreadable">Le bracelet a répondu, mais NOOP ne peut pas lire sa réponse. La réponse brute est dans le journal du bracelet.</string>
+    <string name="strap_alarm_readback_no_answer">Le bracelet n\'a pas répondu. Vérifie qu\'il est connecté et réessaie.</string>
+    <string name="strap_alarm_readback_not_connected">Connecte d\'abord ton bracelet.</string>
+    <string name="bug_report_preparing">Préparation du journal du bracelet…</string>
+    <string name="bug_report_failed">Impossible de créer le rapport de bug (%1$s). Réglages › Partager le journal du bracelet fonctionne toujours.</string>
 </resources>

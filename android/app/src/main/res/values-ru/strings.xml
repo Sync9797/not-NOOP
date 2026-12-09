@@ -2848,4 +2848,13 @@
     <string name="l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2">Синхронизация раз в час для экономии батареи</string>
     <string name="l10n_app_changelog_keeping_a_detected_nap_works_2f8d14d5">Сохранение найденного дневного сна работает</string>
     <string name="l10n_app_changelog_nights_no_longer_end_an_hour_6fd145b1">Ночи больше не заканчиваются на час раньше</string>
+    <string name="strap_alarm_readback_asking">Спрашиваю браслет…</string>
+    <string name="strap_alarm_readback_stored">На браслете сохранён будильник на %1$s.</string>
+    <string name="strap_alarm_readback_last_sent">NOOP последний раз установил его на %1$s.</string>
+    <string name="strap_alarm_readback_none">На браслете нет сохранённого будильника.</string>
+    <string name="strap_alarm_readback_unreadable">Браслет ответил, но NOOP не может прочитать ответ. Исходный ответ — в журнале браслета.</string>
+    <string name="strap_alarm_readback_no_answer">Браслет не ответил. Проверьте подключение и попробуйте снова.</string>
+    <string name="strap_alarm_readback_not_connected">Сначала подключите браслет.</string>
+    <string name="bug_report_preparing">Готовлю журнал браслета…</string>
+    <string name="bug_report_failed">Не удалось создать отчёт об ошибке (%1$s). Настройки › Поделиться журналом браслета по-прежнему работает.</string>
 </resources>

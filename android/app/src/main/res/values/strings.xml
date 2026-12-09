@@ -2978,4 +2978,13 @@
     <string name="l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2">Sync every hour to save battery</string>
     <string name="l10n_app_changelog_keeping_a_detected_nap_works_2f8d14d5">Keeping a detected nap works</string>
     <string name="l10n_app_changelog_nights_no_longer_end_an_hour_6fd145b1">Nights no longer end an hour early</string>
+    <string name="strap_alarm_readback_asking">Asking the strap…</string>
+    <string name="strap_alarm_readback_stored">The strap has an alarm stored for %1$s.</string>
+    <string name="strap_alarm_readback_last_sent">NOOP last set it for %1$s.</string>
+    <string name="strap_alarm_readback_none">The strap has no alarm stored.</string>
+    <string name="strap_alarm_readback_unreadable">The strap answered, but NOOP can\'t read its answer. The raw reply is in the strap log.</string>
+    <string name="strap_alarm_readback_no_answer">The strap didn\'t answer. Make sure it\'s connected and try again.</string>
+    <string name="strap_alarm_readback_not_connected">Connect your strap first.</string>
+    <string name="bug_report_preparing">Preparing your strap log…</string>
+    <string name="bug_report_failed">Couldn\'t create the bug report (%1$s). Settings › Share strap log still works.</string>
 </resources>

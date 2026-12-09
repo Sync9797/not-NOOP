@@ -6499,9 +6499,27 @@ class WhoopBleClient(
      * ever needs recording, and this method would not have to change.
      */
     fun getStrapAlarm() {
+        // Not-Noop: say on the card what happens, rather than only in the log (see [strapAlarmReadback]).
+        if (!commandChannelReady) {
+            _strapAlarmReadback.value = StrapAlarmReadback.NotConnected
+            log("Alarm: readback not sent — strap not connected")
+            return
+        }
+        _strapAlarmReadback.value = StrapAlarmReadback.Asking
         send(CommandNumber.GET_ALARM_TIME, byteArrayOf(0x01))
         log("Alarm: requested current alarm time")
+        handler.postDelayed({
+            if (_strapAlarmReadback.value == StrapAlarmReadback.Asking) {
+                _strapAlarmReadback.value = StrapAlarmReadback.NoAnswer
+                log("Alarm: no answer to the alarm readback within ${StrapAlarmReadback.ANSWER_TIMEOUT_MS / 1000}s")
+            }
+        }, StrapAlarmReadback.ANSWER_TIMEOUT_MS)
     }
+
+    /** Not-Noop: the strap's latest answer about its stored alarm, shown on the strap-alarm card. Updated by
+     *  every GET_ALARM_TIME reply, including the read-back after an arm. Null until something has asked. */
+    val strapAlarmReadback: StateFlow<StrapAlarmReadback?> get() = _strapAlarmReadback
+    private val _strapAlarmReadback = MutableStateFlow<StrapAlarmReadback?>(null)
 
     /**
      * Arm the strap's **firmware** alarm for [epochSec] (absolute UTC seconds). WHOOP 4.0 fires
@@ -9113,6 +9131,7 @@ class WhoopBleClient(
                         // a misdecode of a fixed response field. Log-only; the decode/behaviour is unchanged.
                         val raw = whoop4AlarmReadbackPayloadHex(frame) ?: "empty"
                         log("Alarm: strap reports armed for ${alarmReadbackLocalTime(epoch)} (epoch $epoch) [raw $raw]")
+                        _strapAlarmReadback.value = StrapAlarmReadback.Stored(epoch)
                         // #34: persist what the strap reports so the debug export can show sent-vs-reported.
                         runCatching {
                             NoopPrefs.of(context).edit()
@@ -9135,9 +9154,11 @@ class WhoopBleClient(
                         // report: SET went out, strap kept nothing. Name it plainly. Log-only. Twin of Swift.
                         val raw = whoop4AlarmReadbackPayloadHex(frame) ?: "empty"
                         log("Alarm: strap reports NO alarm currently stored (epoch 0) — the arm did not persist on the strap (raw $raw)")
+                        _strapAlarmReadback.value = StrapAlarmReadback.NoAlarm
                     } else {
                         val raw = whoop4AlarmReadbackPayloadHex(frame) ?: "empty"
                         log("Alarm: strap answered the alarm readback with an unrecognised payload (raw $raw) - layout undocumented, log-only")
+                        _strapAlarmReadback.value = StrapAlarmReadback.Unreadable
                     }
                 }
                 // #34 (issue comment 2026-07-12): the strap's OWN answer to the arm we just sent — the

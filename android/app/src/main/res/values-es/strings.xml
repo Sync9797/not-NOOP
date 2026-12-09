@@ -2949,4 +2949,13 @@
     <string name="l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2">Sincroniza cada hora para ahorrar batería</string>
     <string name="l10n_app_changelog_keeping_a_detected_nap_works_2f8d14d5">Guardar una siesta detectada funciona</string>
     <string name="l10n_app_changelog_nights_no_longer_end_an_hour_6fd145b1">Las noches ya no terminan una hora antes</string>
+    <string name="strap_alarm_readback_asking">Preguntando a la banda…</string>
+    <string name="strap_alarm_readback_stored">La banda tiene una alarma guardada para %1$s.</string>
+    <string name="strap_alarm_readback_last_sent">NOOP la configuró por última vez para %1$s.</string>
+    <string name="strap_alarm_readback_none">La banda no tiene ninguna alarma guardada.</string>
+    <string name="strap_alarm_readback_unreadable">La banda respondió, pero NOOP no puede leer su respuesta. La respuesta sin procesar está en el registro de la banda.</string>
+    <string name="strap_alarm_readback_no_answer">La banda no respondió. Comprueba que esté conectada y vuelve a intentarlo.</string>
+    <string name="strap_alarm_readback_not_connected">Conecta primero tu banda.</string>
+    <string name="bug_report_preparing">Preparando el registro de la banda…</string>
+    <string name="bug_report_failed">No se pudo crear el informe de error (%1$s). Ajustes › Compartir registro de la banda sigue funcionando.</string>
 </resources>

@@ -2969,4 +2969,13 @@
     <string name="l10n_app_changelog_sync_every_hour_to_save_battery_6f092bf2">Synchronizuj co godzinę, by oszczędzać baterię</string>
     <string name="l10n_app_changelog_keeping_a_detected_nap_works_2f8d14d5">Zachowanie wykrytej drzemki działa</string>
     <string name="l10n_app_changelog_nights_no_longer_end_an_hour_6fd145b1">Noce nie kończą się już godzinę za wcześnie</string>
+    <string name="strap_alarm_readback_asking">Pytam opaskę…</string>
+    <string name="strap_alarm_readback_stored">Opaska ma zapisany alarm na %1$s.</string>
+    <string name="strap_alarm_readback_last_sent">NOOP ostatnio ustawił go na %1$s.</string>
+    <string name="strap_alarm_readback_none">Opaska nie ma zapisanego alarmu.</string>
+    <string name="strap_alarm_readback_unreadable">Opaska odpowiedziała, ale NOOP nie może odczytać odpowiedzi. Surowa odpowiedź jest w dzienniku opaski.</string>
+    <string name="strap_alarm_readback_no_answer">Opaska nie odpowiedziała. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="strap_alarm_readback_not_connected">Najpierw połącz opaskę.</string>
+    <string name="bug_report_preparing">Przygotowuję dziennik opaski…</string>
+    <string name="bug_report_failed">Nie udało się utworzyć zgłoszenia błędu (%1$s). Ustawienia › Udostępnij dziennik opaski nadal działa.</string>
 </resources>
