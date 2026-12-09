@@ -2950,4 +2950,5 @@
     <string name="strap_alarm_readback_not_connected">Liga primeiro a tua bracelete.</string>
     <string name="bug_report_preparing">A preparar o registo da bracelete…</string>
     <string name="bug_report_failed">Não foi possível criar o relatório de erro (%1$s). Definições › Partilhar registo da bracelete continua a funcionar.</string>
+    <string name="l10n_app_changelog_see_what_your_strap_alarm_is_c81fb9f1">Vê para que hora está o alarme da bracelete</string>
 </resources>

@@ -2987,4 +2987,5 @@
     <string name="strap_alarm_readback_not_connected">Connect your strap first.</string>
     <string name="bug_report_preparing">Preparing your strap log…</string>
     <string name="bug_report_failed">Couldn\'t create the bug report (%1$s). Settings › Share strap log still works.</string>
+    <string name="l10n_app_changelog_see_what_your_strap_alarm_is_c81fb9f1">See what your strap alarm is set to</string>
 </resources>
