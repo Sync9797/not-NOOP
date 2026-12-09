@@ -1480,6 +1480,37 @@ class WhoopBleClient(
         fun isDuplicateDisarm(sinceLastMs: Long?): Boolean = sinceLastMs != null && sinceLastMs in 0 until ALARM_DISARM_DEDUP_MS
 
         /**
+         * Not-Noop: commands whose BUSY retry #791 must never drop. Sending one of these twice is harmless,
+         * losing one is not. A strap log (2026-12-08): the two SET_CLOCK frames an arm sends without response
+         * were still going out when SET_ALARM_TIME came back BUSY, a SET_CLOCK completion then arrived, #791
+         * took it for the held frame's, dropped the retry, and the new alarm never reached the strap; it
+         * buzzed at the previous time. #791's own guard stays for the commands where a duplicate harms.
+         */
+        fun neverDropBusyRetry(cmd: CommandNumber?): Boolean =
+            cmd == CommandNumber.SET_ALARM_TIME || cmd == CommandNumber.DISABLE_ALARM ||
+                cmd == CommandNumber.SET_CLOCK || cmd == CommandNumber.TOGGLE_REALTIME_HR
+
+        /** At most this many re-sends when the strap reports a different alarm than NOOP set. */
+        const val MAX_ALARM_RESENDS = 2
+
+        /** What to do with a WHOOP 4.0 alarm readback, given what NOOP last set. */
+        enum class AlarmVerify { NOTHING_PENDING, MATCH, RESEND, GIVE_UP }
+
+        /**
+         * Not-Noop: compare the strap's alarm readback with what NOOP last set. [expectedEpoch] is the armed
+         * epoch, 0 after a disarm, or null when nothing is waiting to be confirmed. [reportedEpoch] is the
+         * stored epoch, 0 for "no alarm", or null for an unreadable reply (nothing can be concluded, so it
+         * neither confirms nor re-sends). A mismatch re-sends up to [MAX_ALARM_RESENDS] times, then gives up
+         * loudly rather than looping. Pure.
+         */
+        fun alarmVerifyAction(expectedEpoch: Long?, reportedEpoch: Long?, resends: Int): AlarmVerify = when {
+            expectedEpoch == null || reportedEpoch == null -> AlarmVerify.NOTHING_PENDING
+            reportedEpoch == expectedEpoch -> AlarmVerify.MATCH
+            resends < MAX_ALARM_RESENDS -> AlarmVerify.RESEND
+            else -> AlarmVerify.GIVE_UP
+        }
+
+        /**
          * The LiveState the teardown path publishes after the link drops (#314). Pure model of the
          * `connected = false` + biometrics-cleared transition so a test can assert the UI flips to
          * disconnected without a live instance. Mirrors what `handleDisconnect` applies via
@@ -3800,6 +3831,12 @@ class WhoopBleClient(
     private fun cancelRetryOfWriteDeliveredDespiteBusy(writtenChar: UUID?, fromBondWrite: Boolean) {
         if (!shouldCancelBusyRetryOnCompletion(writtenChar, pendingRetry != null, fromBondWrite)) return
         val delivered = pendingRetry ?: return
+        if (neverDropBusyRetry(delivered.cmd)) {
+            // The completion may belong to an earlier write sent without response; repeating this one is
+            // harmless, and losing it is not (see [neverDropBusyRetry]). Its retry goes ahead.
+            log("write reported busy, then a completion arrived — keeping the retry of ${delivered.cmd?.name} (safe to repeat)")
+            return
+        }
         pendingRetry = null
         writeRetries = 0
         handler.removeCallbacks(drainWriteRetryRunnable)
@@ -6565,7 +6602,48 @@ class WhoopBleClient(
         // unverified. Log-only: handleFrame parses the cmd-67 COMMAND_RESPONSE defensively
         // ([whoop4ArmedAlarmEpoch]) and NEVER gates behaviour on it (the 4.0 response layout is
         // undocumented; unparseable replies log raw hex). Twin of macOS armStrapAlarm.
+        // Not-Noop: the readback now also CONFIRMS the arm (see [verifyAlarmReadback]).
+        alarmExpectEpoch = epochSec
+        alarmResends = 0
         send(CommandNumber.GET_ALARM_TIME, byteArrayOf(0x01))
+    }
+
+    /** Not-Noop: what the next WHOOP 4.0 alarm readback must show (the armed epoch, or 0 after a disarm), or
+     *  null when nothing is waiting to be confirmed; and how many re-sends this intent has had. */
+    private var alarmExpectEpoch: Long? = null
+    private var alarmResends = 0
+
+    /**
+     * Not-Noop: act on a WHOOP 4.0 alarm readback. [reportedEpoch] is the stored epoch, 0 for none, or null
+     * when unreadable. A strap holding something other than what NOOP just set gets it again, a bounded
+     * number of times ([alarmVerifyAction]); every outcome other than a quiet match is logged.
+     */
+    private fun verifyAlarmReadback(reportedEpoch: Long?) {
+        val expected = alarmExpectEpoch
+        when (alarmVerifyAction(expected, reportedEpoch, alarmResends)) {
+            AlarmVerify.NOTHING_PENDING -> Unit
+            AlarmVerify.MATCH -> alarmExpectEpoch = null
+            AlarmVerify.RESEND -> {
+                alarmResends += 1
+                val want = expected ?: return
+                log(
+                    "Alarm: strap holds ${if (reportedEpoch == 0L) "no alarm" else "epoch $reportedEpoch"}, not what " +
+                        "NOOP set (${if (want == 0L) "no alarm" else "epoch $want"}); sending it again " +
+                        "($alarmResends/$MAX_ALARM_RESENDS)",
+                )
+                if (want == 0L) send(CommandNumber.DISABLE_ALARM, byteArrayOf(0x01))
+                else send(CommandNumber.SET_ALARM_TIME, whoop4AlarmPayload(want))
+                send(CommandNumber.GET_ALARM_TIME, byteArrayOf(0x01))
+            }
+            AlarmVerify.GIVE_UP -> {
+                alarmExpectEpoch = null
+                log(
+                    "Alarm: WARNING the strap still holds ${if (reportedEpoch == 0L) "no alarm" else "epoch $reportedEpoch"} " +
+                        "after $MAX_ALARM_RESENDS re-sends of ${if (expected == 0L) "no alarm" else "epoch $expected"}; " +
+                        "it will be set again on the next reconnect",
+                )
+            }
+        }
     }
 
     /** #34: persist the last alarm arm for the debug export's Alarm block (sent epoch + when + whether the
@@ -6628,6 +6706,12 @@ class WhoopBleClient(
         }
         send(CommandNumber.DISABLE_ALARM, byteArrayOf(0x01))
         log(if (willReach) "Alarm: disarm queued" else notSent)
+        // Not-Noop: confirm the disarm the same way an arm is confirmed ([verifyAlarmReadback]).
+        if (willReach && connectedFamily == DeviceFamily.WHOOP4) {
+            alarmExpectEpoch = 0L
+            alarmResends = 0
+            send(CommandNumber.GET_ALARM_TIME, byteArrayOf(0x01))
+        }
     }
 
     // ====================================================================================
@@ -7569,6 +7653,7 @@ class WhoopBleClient(
                     offloadSpo2.set(0); offloadSteps.set(0); offloadChunks.set(0)
                     realtimeArmedThisLink = false
                     alarmRedoneThisLink = 0; lastDisarmQueuedMs = null
+                    alarmExpectEpoch = null; alarmResends = 0
                     // A connect succeeded → clear the stale-bond re-pair guide UNLESS we are in a known
                     // bond-loop (#617). In that loop the strap "connects" every ~3 s before timing out
                     // again, so clearing here wiped the guide on EVERY cycle: it flashed for ~1 s and
@@ -9132,6 +9217,7 @@ class WhoopBleClient(
                         val raw = whoop4AlarmReadbackPayloadHex(frame) ?: "empty"
                         log("Alarm: strap reports armed for ${alarmReadbackLocalTime(epoch)} (epoch $epoch) [raw $raw]")
                         _strapAlarmReadback.value = StrapAlarmReadback.Stored(epoch)
+                        verifyAlarmReadback(epoch)
                         // #34: persist what the strap reports so the debug export can show sent-vs-reported.
                         runCatching {
                             NoopPrefs.of(context).edit()
@@ -9155,6 +9241,7 @@ class WhoopBleClient(
                         val raw = whoop4AlarmReadbackPayloadHex(frame) ?: "empty"
                         log("Alarm: strap reports NO alarm currently stored (epoch 0) — the arm did not persist on the strap (raw $raw)")
                         _strapAlarmReadback.value = StrapAlarmReadback.NoAlarm
+                        verifyAlarmReadback(0L)
                     } else {
                         val raw = whoop4AlarmReadbackPayloadHex(frame) ?: "empty"
                         log("Alarm: strap answered the alarm readback with an unrecognised payload (raw $raw) - layout undocumented, log-only")
