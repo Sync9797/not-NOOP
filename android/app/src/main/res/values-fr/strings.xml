@@ -2958,4 +2958,5 @@
     <string name="bug_report_preparing">Préparation du journal du bracelet…</string>
     <string name="bug_report_failed">Impossible de créer le rapport de bug (%1$s). Réglages › Partager le journal du bracelet fonctionne toujours.</string>
     <string name="l10n_app_changelog_see_what_your_strap_alarm_is_c81fb9f1">Vois l\'heure de l\'alarme de ton bracelet</string>
+    <string name="l10n_app_changelog_alarm_changes_always_reach_your_strap_6abfd784">Les changements d\'alarme arrivent toujours au bracelet</string>
 </resources>
