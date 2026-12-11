@@ -1002,6 +1002,23 @@ class WhoopBleClient(
          *  faster one the user asked to slow down. Twin of Swift `BLEManager.baseBackfillInterval`. */
         internal fun baseBackfillIntervalMs(lowRefresh: Boolean): Long =
             if (lowRefresh) LOW_REFRESH_BACKFILL_INTERVAL_MS else BACKFILL_INTERVAL_MS
+
+        /** A night ending within this long of the data just synced is still in progress (Not-Noop). */
+        internal const val NIGHT_IN_PROGRESS_GRACE_S = 30 * 60L
+
+        /**
+         * Not-Noop: whether the newest recorded sleep is still going on, judged right after a sync. The
+         * stager ends a night at the last sleeping data it has, so a night that reaches the end of what was
+         * just synced (within [NIGHT_IN_PROGRESS_GRACE_S]) is one the wearer has not woken from yet, or only
+         * just has. Once a sync carries that much awake data after the night, it is over. Pure.
+         */
+        internal fun nightStillInProgress(newestSleepEndSec: Long?, syncedThroughSec: Long): Boolean =
+            newestSleepEndSec != null && newestSleepEndSec >= syncedThroughSec - NIGHT_IN_PROGRESS_GRACE_S
+
+        /** Not-Noop: hourly sync steps back to the normal cadence while a night is in progress, when the
+         *  "sync normally while you sleep" option is on. Pure. */
+        internal fun effectiveLowRefresh(lowRefresh: Boolean, sleepFastSync: Boolean, nightInProgress: Boolean): Boolean =
+            lowRefresh && !(sleepFastSync && nightInProgress)
         /** How far back the inactivity check reads gravity on each offload completion (4 h comfortably
          *  spans the threshold + re-nudge cadence and a separating Active break for bout continuity). */
         private const val INACTIVITY_LOOKBACK_S = 4 * 3600L
@@ -2562,6 +2579,41 @@ class WhoopBleClient(
         lowRefreshMode = enabled
     }
 
+    /** Not-Noop: "sync normally while you sleep" (Settings, under Sync every hour). Default on. */
+    @Volatile private var sleepFastSync: Boolean = true
+
+    /** Not-Noop: set after each post-sync re-score by [updateNightInProgress]. */
+    @Volatile private var nightInProgress: Boolean = false
+
+    /** Not-Noop: turn the sleep-time normal cadence on or off; applies on the next re-arm. */
+    fun setSleepFastSync(enabled: Boolean) {
+        sleepFastSync = enabled
+    }
+
+    /**
+     * Not-Noop: after a post-sync re-score, decide whether the newest night is still in progress
+     * ([nightStillInProgress]) and, if that changed while hourly sync is on, re-arm the timer at once so the
+     * next sync comes on the new cadence instead of after the hour already scheduled. With hourly sync a
+     * night scored from a sync made while the wearer was still asleep ended at that sync; syncing every
+     * 15 minutes until the wearer is up keeps the end of the night tracked. Transitions are logged.
+     */
+    private suspend fun updateNightInProgress(syncedThroughSec: Long) {
+        val newestEnd = runCatching {
+            repository.sleepSessionsMerged(deviceId, syncedThroughSec - 36 * 3600L, syncedThroughSec + 3600L)
+                .maxOfOrNull { it.endTs }
+        }.getOrNull()
+        val inProgress = nightStillInProgress(newestEnd, syncedThroughSec)
+        if (inProgress == nightInProgress) return
+        nightInProgress = inProgress
+        val hourly = lowRefreshMode && sleepFastSync
+        log(
+            if (inProgress) "Sync: a night is in progress" +
+                (if (hourly) " — syncing every 15 minutes until you are up" else "")
+            else "Sync: the night has ended" + (if (hourly) " — back to hourly sync" else ""),
+        )
+        if (hourly) handler.post { if (backfillStarted) startBackfillTimer() }
+    }
+
     /** #477: pause BACKGROUND continuous-HRV capture while the STRAP's battery is low (own toggle,
      *  DEFAULT OFF). A visible Live screen is unaffected — only the held-open background stream is
      *  released. Gated through [continuousCaptureWantsNow]. */
@@ -2587,7 +2639,7 @@ class WhoopBleClient(
     private fun nextBackfillDelayMs(): Long {
         // Low refresh moves the BASE the other levers stretch from; each composes with `max`, so the
         // cadence can only get quieter, never faster than the user asked for.
-        val base = baseBackfillIntervalMs(lowRefreshMode)
+        val base = baseBackfillIntervalMs(effectiveLowRefresh(lowRefreshMode, sleepFastSync, nightInProgress))
         // #battery: known-empty-history 5/MG → stretch to the 45-min floor before any battery lever.
         if (connectedFamily == DeviceFamily.WHOOP5) {
             val stretched = whoop5EmptyHistoryBackfillIntervalMs(
@@ -3270,6 +3322,9 @@ class WhoopBleClient(
         // The debounce is part of the calculation lifecycle. Publish this before waiting so Sleep never
         // flashes a final "not detected" verdict between HISTORY_COMPLETE and the scoring pass starting.
         _state.update { it.copy(analyzingHistory = true) }
+        // Not-Noop: what this sync covers up to, for [updateNightInProgress]; taken before the re-score,
+        // which can run for minutes.
+        val syncedThroughSec = System.currentTimeMillis() / 1000L
         ioScope.launch {
             try {
                 delay(POST_BACKFILL_ANALYZE_DELAY_MS) // let trailing chunks of the same session land
@@ -3435,6 +3490,9 @@ class WhoopBleClient(
                 }
                 // #1816: clear the motion sink after the post-backfill pass completes.
                 IntelligenceEngine.stepsHasMotionSink = null
+                // Not-Noop: decide the next sync's cadence from the night just scored.
+                runCatching { updateNightInProgress(syncedThroughSec) }
+                    .onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
                 // Keep the opt-in Health Connect writeback fresh in background-only operation too.
                 if (NoopPrefs.hcWriteback(context)) {
                     // #660: log the count AND any PII-safe failure categories (the writer also persists

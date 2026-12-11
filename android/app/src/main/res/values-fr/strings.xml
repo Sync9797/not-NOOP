@@ -2960,4 +2960,6 @@
     <string name="l10n_app_changelog_see_what_your_strap_alarm_is_c81fb9f1">Vois l\'heure de l\'alarme de ton bracelet</string>
     <string name="l10n_app_changelog_alarm_changes_always_reach_your_strap_6abfd784">Les changements d\'alarme arrivent toujours au bracelet</string>
     <string name="l10n_app_changelog_clearer_sleep_times_in_bug_reports_ae1feb2c">Des heures de sommeil plus claires dans les rapports de bug</string>
+    <string name="sleep_fast_sync_title">Synchroniser normalement pendant le sommeil</string>
+    <string name="sleep_fast_sync_desc">Quand NOOP voit que tu dors, il se synchronise toutes les 15 minutes jusqu\'à ton lever, pour bien saisir ton heure de réveil. Ensuite, retour à toutes les heures.</string>
 </resources>

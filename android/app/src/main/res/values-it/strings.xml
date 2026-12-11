@@ -2929,4 +2929,6 @@
     <string name="l10n_app_changelog_see_what_your_strap_alarm_is_c81fb9f1">Guarda a che ora è impostata la sveglia della fascia</string>
     <string name="l10n_app_changelog_alarm_changes_always_reach_your_strap_6abfd784">Le modifiche alla sveglia arrivano sempre alla fascia</string>
     <string name="l10n_app_changelog_clearer_sleep_times_in_bug_reports_ae1feb2c">Orari del sonno più chiari nelle segnalazioni</string>
+    <string name="sleep_fast_sync_title">Sincronizza normalmente mentre dormi</string>
+    <string name="sleep_fast_sync_desc">Quando NOOP vede che dormi, si sincronizza ogni 15 minuti finché non ti alzi, così registra l\'ora del risveglio. Poi torna a ogni ora.</string>
 </resources>

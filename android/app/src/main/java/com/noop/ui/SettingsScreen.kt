@@ -700,6 +700,7 @@ fun SettingsScreen(
     var backgroundConnection by remember { mutableStateOf(NoopPrefs.backgroundConnection(context)) }
     var fastHistorySync by remember { mutableStateOf(NoopPrefs.fastHistorySync(context)) }
     var hourlySync by remember { mutableStateOf(NoopPrefs.lowRefresh(context)) }
+    var sleepFastSync by remember { mutableStateOf(NoopPrefs.sleepFastSync(context)) }
     var fastLinkPhy by remember { mutableStateOf(NoopPrefs.fastLinkPhy(context)) }
 
     // "Continuous HRV capture" — hold the dense realtime stream armed 24/7 (better overnight HRV) at the
@@ -2366,6 +2367,44 @@ fun SettingsScreen(
                             uncheckedBorderColor = Palette.hairline,
                         ),
                     )
+                }
+
+                // Not-Noop: with hourly sync on, sync every 15 minutes while NOOP sees you are asleep, so the
+                // end of the night is tracked; back to hourly once a sync shows you are up. Only meaningful
+                // while hourly sync is on, so shown only then.
+                if (hourlySync) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.sleep_fast_sync_title),
+                                style = NoopType.subhead,
+                                color = Palette.textPrimary,
+                            )
+                            Text(
+                                stringResource(R.string.sleep_fast_sync_desc),
+                                style = NoopType.footnote,
+                                color = Palette.textTertiary,
+                            )
+                        }
+                        Switch(
+                            checked = sleepFastSync,
+                            onCheckedChange = {
+                                sleepFastSync = it
+                                vm.setSleepFastSync(it)
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Palette.surfaceBase,
+                                checkedTrackColor = Palette.accent,
+                                uncheckedThumbColor = Palette.textSecondary,
+                                uncheckedTrackColor = Palette.surfaceInset,
+                                uncheckedBorderColor = Palette.hairline,
+                            ),
+                        )
+                    }
                 }
 
                 // "Faster history sync" (#533, EXPERIMENTAL): asks Android for a shorter GATT connection

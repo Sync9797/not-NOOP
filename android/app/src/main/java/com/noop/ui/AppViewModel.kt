@@ -1445,6 +1445,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // Power-saving master. It moves the BASE cadence to hourly at any charge, which saves the phone's
         // battery as much as the strap's; the battery-gated stretch below still applies on top of it.
         ble.setLowRefreshMode(NoopPrefs.lowRefresh(appContext))
+        ble.setSleepFastSync(NoopPrefs.sleepFastSync(appContext))
         ble.setLowBatteryOffloadThrottle(if (on) NoopPrefs.powerSavingBatteryPct(appContext) else 0)
         // HRV pause is a sub-option: only effective while the master is on (defaults on when it is), and
         // now battery-%-aware like the offload lever — pass the same threshold.
@@ -1463,6 +1464,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Set the power-saving battery-% threshold (Settings). Persists + applies immediately. */
     fun setPowerSavingBatteryPct(pct: Int) {
         NoopPrefs.setPowerSavingBatteryPct(appContext, pct)
+        applyPowerSaving()
+    }
+
+    /** Flip "Sync normally while you sleep" (Settings, under Sync every hour). Persists + applies. */
+    fun setSleepFastSync(enabled: Boolean) {
+        NoopPrefs.setSleepFastSync(appContext, enabled)
         applyPowerSaving()
     }
 

@@ -2860,4 +2860,6 @@
     <string name="l10n_app_changelog_see_what_your_strap_alarm_is_c81fb9f1">Узнайте, на какое время стоит будильник браслета</string>
     <string name="l10n_app_changelog_alarm_changes_always_reach_your_strap_6abfd784">Изменения будильника всегда доходят до браслета</string>
     <string name="l10n_app_changelog_clearer_sleep_times_in_bug_reports_ae1feb2c">Понятное время сна в отчётах об ошибках</string>
+    <string name="sleep_fast_sync_title">Обычная синхронизация во время сна</string>
+    <string name="sleep_fast_sync_desc">Когда NOOP видит, что вы спите, он синхронизируется каждые 15 минут, пока вы не встанете, чтобы точно записать время пробуждения. Потом снова раз в час.</string>
 </resources>

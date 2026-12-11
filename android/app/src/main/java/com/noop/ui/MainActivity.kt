@@ -405,6 +405,16 @@ object NoopPrefs {
         of(context).edit().putBoolean(KEY_LOW_REFRESH, enabled).apply()
     }
 
+    /** Not-Noop: with "Sync every hour" on, sync every 15 minutes while a detected night is still in
+     *  progress, so the end of the night is tracked. Default on. */
+    const val KEY_SLEEP_FAST_SYNC = "noop.sleepFastSync"
+
+    fun sleepFastSync(context: Context): Boolean = of(context).getBoolean(KEY_SLEEP_FAST_SYNC, true)
+
+    fun setSleepFastSync(context: Context, enabled: Boolean) {
+        of(context).edit().putBoolean(KEY_SLEEP_FAST_SYNC, enabled).apply()
+    }
+
     /** Battery-% threshold for power saving (default 20). */
     fun powerSavingBatteryPct(context: Context): Int =
         of(context).getInt(KEY_POWER_SAVING_BATTERY_PCT, 20)

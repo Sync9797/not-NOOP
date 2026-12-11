@@ -2981,4 +2981,6 @@
     <string name="l10n_app_changelog_see_what_your_strap_alarm_is_c81fb9f1">Sprawdź, na którą jest ustawiony alarm opaski</string>
     <string name="l10n_app_changelog_alarm_changes_always_reach_your_strap_6abfd784">Zmiany alarmu zawsze docierają do opaski</string>
     <string name="l10n_app_changelog_clearer_sleep_times_in_bug_reports_ae1feb2c">Wyraźniejsze godziny snu w zgłoszeniach błędów</string>
+    <string name="sleep_fast_sync_title">Synchronizuj normalnie podczas snu</string>
+    <string name="sleep_fast_sync_desc">Gdy NOOP widzi, że śpisz, synchronizuje co 15 minut, aż wstaniesz, by uchwycić godzinę pobudki. Potem znów co godzinę.</string>
 </resources>
