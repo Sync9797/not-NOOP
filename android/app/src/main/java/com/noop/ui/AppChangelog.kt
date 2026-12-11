@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.4.14"
+    const val CURRENT_VERSION = "12.4.15"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.4.15",
+            title = uiString(R.string.l10n_app_changelog_clearer_sleep_times_in_bug_reports_ae1feb2c),
+            date = "December 2026",
+            items = listOf(
+                "**Bug reports show when each night started and ended.** The strap log saved by Report a bug now lists your last week of sleep with the exact times NOOP recorded, so a night that ends too early can be tracked down.",
+            ),
+        ),
         Release(
             version = "12.4.14",
             title = uiString(R.string.l10n_app_changelog_alarm_changes_always_reach_your_strap_6abfd784),

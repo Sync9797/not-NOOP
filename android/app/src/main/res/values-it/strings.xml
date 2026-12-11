@@ -2928,4 +2928,5 @@
     <string name="bug_report_failed">Impossibile creare la segnalazione (%1$s). Impostazioni › Condividi registro della fascia funziona ancora.</string>
     <string name="l10n_app_changelog_see_what_your_strap_alarm_is_c81fb9f1">Guarda a che ora è impostata la sveglia della fascia</string>
     <string name="l10n_app_changelog_alarm_changes_always_reach_your_strap_6abfd784">Le modifiche alla sveglia arrivano sempre alla fascia</string>
+    <string name="l10n_app_changelog_clearer_sleep_times_in_bug_reports_ae1feb2c">Orari del sonno più chiari nelle segnalazioni</string>
 </resources>

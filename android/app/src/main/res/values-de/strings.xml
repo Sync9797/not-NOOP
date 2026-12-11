@@ -2973,4 +2973,5 @@
     <string name="bug_report_failed">Der Fehlerbericht konnte nicht erstellt werden (%1$s). Einstellungen › Band-Protokoll teilen funktioniert weiterhin.</string>
     <string name="l10n_app_changelog_see_what_your_strap_alarm_is_c81fb9f1">Sieh nach, worauf dein Bandwecker gestellt ist</string>
     <string name="l10n_app_changelog_alarm_changes_always_reach_your_strap_6abfd784">Weckeränderungen kommen immer am Band an</string>
+    <string name="l10n_app_changelog_clearer_sleep_times_in_bug_reports_ae1feb2c">Klarere Schlafzeiten in Fehlerberichten</string>
 </resources>
