@@ -2931,4 +2931,5 @@
     <string name="l10n_app_changelog_clearer_sleep_times_in_bug_reports_ae1feb2c">错误报告中的睡眠时间更清晰</string>
     <string name="sleep_fast_sync_title">睡眠时正常同步</string>
     <string name="sleep_fast_sync_desc">当 NOOP 检测到你在睡觉时，会每 15 分钟同步一次，直到你起床，以便准确记录醒来时间。醒来后恢复每小时同步。</string>
+    <string name="l10n_app_changelog_hourly_sync_that_still_catches_your_a0c482c7">每小时同步也能捕捉醒来时间</string>
 </resources>

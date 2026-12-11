@@ -2992,4 +2992,5 @@
     <string name="l10n_app_changelog_clearer_sleep_times_in_bug_reports_ae1feb2c">Clearer sleep times in bug reports</string>
     <string name="sleep_fast_sync_title">Sync normally while you sleep</string>
     <string name="sleep_fast_sync_desc">When NOOP sees you are asleep, it syncs every 15 minutes until you are up, so your wake time is caught. Back to hourly once you are awake.</string>
+    <string name="l10n_app_changelog_hourly_sync_that_still_catches_your_a0c482c7">Hourly sync that still catches your wake time</string>
 </resources>

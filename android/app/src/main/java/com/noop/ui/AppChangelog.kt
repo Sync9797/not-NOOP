@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.4.15"
+    const val CURRENT_VERSION = "12.4.16"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.4.16",
+            title = uiString(R.string.l10n_app_changelog_hourly_sync_that_still_catches_your_a0c482c7),
+            date = "December 2026",
+            items = listOf(
+                "**Sync normally while you sleep.** With Sync every hour on, NOOP now syncs every 15 minutes while it sees you are asleep, and goes back to hourly once you are up, so your wake time is no longer cut off at the last hourly sync. It is on by default and has its own switch under Sync every hour.",
+            ),
+        ),
         Release(
             version = "12.4.15",
             title = uiString(R.string.l10n_app_changelog_clearer_sleep_times_in_bug_reports_ae1feb2c),

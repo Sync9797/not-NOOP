@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.4.15"
+    static let currentVersion = "12.4.16"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,14 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.4.16",
+            title: "Hourly sync that still catches your wake time",
+            date: "December 2026",
+            items: [
+                "**Sync normally while you sleep.** With Sync every hour on, NOOP now syncs every 15 minutes while it sees you are asleep, and goes back to hourly once you are up, so your wake time is no longer cut off at the last hourly sync. It is on by default and has its own switch under Sync every hour.",
+            ]
+        ),
         Release(
             version: "12.4.15",
             title: "Clearer sleep times in bug reports",

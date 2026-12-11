@@ -2931,4 +2931,5 @@
     <string name="l10n_app_changelog_clearer_sleep_times_in_bug_reports_ae1feb2c">Orari del sonno più chiari nelle segnalazioni</string>
     <string name="sleep_fast_sync_title">Sincronizza normalmente mentre dormi</string>
     <string name="sleep_fast_sync_desc">Quando NOOP vede che dormi, si sincronizza ogni 15 minuti finché non ti alzi, così registra l\'ora del risveglio. Poi torna a ogni ora.</string>
+    <string name="l10n_app_changelog_hourly_sync_that_still_catches_your_a0c482c7">Sincronizzazione oraria che coglie comunque il risveglio</string>
 </resources>

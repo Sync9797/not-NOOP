@@ -2963,4 +2963,5 @@
     <string name="l10n_app_changelog_clearer_sleep_times_in_bug_reports_ae1feb2c">Horas de sueño más claras en los informes de errores</string>
     <string name="sleep_fast_sync_title">Sincronizar con normalidad mientras duermes</string>
     <string name="sleep_fast_sync_desc">Cuando NOOP detecta que duermes, se sincroniza cada 15 minutos hasta que te levantas, para registrar tu hora de despertar. Después vuelve a cada hora.</string>
+    <string name="l10n_app_changelog_hourly_sync_that_still_catches_your_a0c482c7">Sincronización cada hora que sigue registrando tu hora de despertar</string>
 </resources>
