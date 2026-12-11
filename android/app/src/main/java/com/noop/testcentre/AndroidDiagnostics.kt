@@ -595,6 +595,37 @@ object AndroidDiagnostics {
         }.onFailure { add("(daily data unavailable: ${it.message})") }
     }
 
+    /**
+     * Not-Noop: every stored sleep session of the last [days] days with its LOCAL start and end, length, the
+     * id it is stored under (`-noop` = computed by NOOP) and whether it was hand-edited. The strap log says
+     * how long each night was ("sleep day=") but never when it began and ended, so a report of nights ending
+     * early could not be checked against the wearer's real wake time. Best-effort; read-only.
+     */
+    suspend fun recentSleepLines(context: Context, days: Int = 7): List<String> = buildList {
+        add("─".repeat(40))
+        add("Recent sleep sessions (local time, ${tzLine()})")
+        runCatching {
+            val repo = com.noop.data.WhoopRepository.from(context)
+            val active = runCatching {
+                (context.applicationContext as com.noop.NoopApplication).activeDeviceId
+            }.getOrNull() ?: "my-whoop"
+            val now = System.currentTimeMillis() / 1000L
+            val from = now - days * 86_400L
+            val sessions = (repo.sleepSessionsUnion(active, from, now) + repo.computedSleepSessionsUnion(active, from, now))
+                .sortedBy { it.effectiveStartTs }
+            if (sessions.isEmpty()) add("  none in the last $days days")
+            for (s in sessions) add("  " + sleepSessionLine(s.effectiveStartTs, s.endTs, s.deviceId, s.userEdited))
+        }.onFailure { add("  (sleep sessions unavailable: ${it.message})") }
+    }
+
+    /** One stored sleep session for [recentSleepLines]. Locale-fixed, local time. Pure apart from the zone. */
+    internal fun sleepSessionLine(startTs: Long, endTs: Long, deviceId: String, userEdited: Boolean): String {
+        val fmt = java.text.SimpleDateFormat("EEE dd MMM HH:mm", java.util.Locale.US)
+        val mins = (endTs - startTs) / 60
+        return "${fmt.format(startTs * 1000L)} -> ${fmt.format(endTs * 1000L)}  " +
+            "(${mins / 60}h${"%02d".format(mins % 60)}m)  id=$deviceId  edited=${if (userEdited) "yes" else "no"}"
+    }
+
     /** Alarm state for the debug export: the configured wake + the last arm's sent-vs-strap-reports (#34), so
      *  a "didn't buzz" report shows whether the strap accepted the time. Reads persisted prefs (written by
      *  WhoopBleClient.armStrapAlarm + the GET_ALARM_TIME readback). Best-effort.
@@ -744,7 +775,8 @@ object AndroidDiagnostics {
             val clockAddr = clockRows.firstOrNull { it.id == clockActiveId }?.peripheralId
             val clockPaired = maxOf(1, clockRows.size)
             strapAndDataLines(context) + funnelLines(context) + workoutSourceLines(context) +
-                dailyDataLines(context) + alarmLines(context, clockAddr, clockPaired) + circadianLines(context)
+                dailyDataLines(context) + recentSleepLines(context) + alarmLines(context, clockAddr, clockPaired) +
+                circadianLines(context)
         }
 
     /**
