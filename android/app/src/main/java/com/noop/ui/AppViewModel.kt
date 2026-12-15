@@ -927,7 +927,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         refreshActiveDeviceName()
         // #577 — surface the strap's smart-alarm wake as a local notification too (iOS AppModel.postSmartAlarm
         // twin), so a pocketed phone doesn't miss the wrist buzz. Self-gates on the wrist-alerts master.
-        ble.onSmartAlarmFired = { com.noop.notif.SmartAlarmNotifier.onFired(appContext) }
+        ble.onSmartAlarmFired = {
+            com.noop.notif.SmartAlarmNotifier.onFired(appContext)
+            // Not-Noop: actually arm the next morning. The strap's alarm is one absolute time with no repeat
+            // and it clears itself when it fires; this callback only posted a notification (since 6.2.0, on
+            // both platforms) while the strap log said "re-arming the next day's instant". So a strap that
+            // stayed connected, with the app not reopened, kept no alarm for the next day and stayed silent
+            // while the phone alarm rang. A minute's wait puts today's time safely in the past, so the
+            // reconcile picks the NEXT occurrence. Main looper, like every other reconcile.
+            android.os.Handler(android.os.Looper.getMainLooper())
+                .postDelayed({ reconcileStrapAlarm() }, STRAP_ALARM_REARM_AFTER_FIRE_MS)
+        }
         // A dropped alarm write (busy GATT stack) reconciles again, bounded per link in the client.
         ble.onAlarmWriteDropped = { reconcileStrapAlarm() }
         // Smooth HR from each LiveState emission, and re-arm the strap's firmware alarm whenever it
@@ -3406,6 +3416,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         const val ANALYZE_INTERVAL_MS = 30 * 60 * 1_000L
         /** Daily re-arm cadence for the single-instant strap firmware alarm (secondary buzz cue). */
         const val STRAP_ALARM_REARM_INTERVAL_MS = 24 * 60 * 60 * 1_000L
+        /** Not-Noop: how long after the strap reports its alarm fired to arm the next occurrence. */
+        const val STRAP_ALARM_REARM_AFTER_FIRE_MS = 60_000L
         /** SharedPreferences key for the persisted double-tap action (stored as the enum NAME). */
         const val DOUBLE_TAP_ACTION_KEY = "noop.doubleTapAction"
     }
