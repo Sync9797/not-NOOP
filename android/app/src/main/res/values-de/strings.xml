@@ -2977,4 +2977,5 @@
     <string name="sleep_fast_sync_title">Im Schlaf normal synchronisieren</string>
     <string name="sleep_fast_sync_desc">Wenn NOOP erkennt, dass du schläfst, synchronisiert es alle 15 Minuten, bis du aufstehst, damit deine Aufwachzeit erfasst wird. Danach wieder stündlich.</string>
     <string name="l10n_app_changelog_hourly_sync_that_still_catches_your_a0c482c7">Stündliche Synchronisierung, die deine Aufwachzeit trotzdem erfasst</string>
+    <string name="l10n_app_changelog_the_strap_alarm_buzzes_every_morning_30824dbd">Der Bandwecker vibriert jeden Morgen</string>
 </resources>

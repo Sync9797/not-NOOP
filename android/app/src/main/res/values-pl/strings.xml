@@ -2984,4 +2984,5 @@
     <string name="sleep_fast_sync_title">Synchronizuj normalnie podczas snu</string>
     <string name="sleep_fast_sync_desc">Gdy NOOP widzi, że śpisz, synchronizuje co 15 minut, aż wstaniesz, by uchwycić godzinę pobudki. Potem znów co godzinę.</string>
     <string name="l10n_app_changelog_hourly_sync_that_still_catches_your_a0c482c7">Synchronizacja co godzinę, która nadal łapie pobudkę</string>
+    <string name="l10n_app_changelog_the_strap_alarm_buzzes_every_morning_30824dbd">Alarm opaski wibruje każdego ranka</string>
 </resources>

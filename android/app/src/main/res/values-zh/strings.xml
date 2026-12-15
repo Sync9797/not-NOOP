@@ -2932,4 +2932,5 @@
     <string name="sleep_fast_sync_title">睡眠时正常同步</string>
     <string name="sleep_fast_sync_desc">当 NOOP 检测到你在睡觉时，会每 15 分钟同步一次，直到你起床，以便准确记录醒来时间。醒来后恢复每小时同步。</string>
     <string name="l10n_app_changelog_hourly_sync_that_still_catches_your_a0c482c7">每小时同步也能捕捉醒来时间</string>
+    <string name="l10n_app_changelog_the_strap_alarm_buzzes_every_morning_30824dbd">手环闹钟每天早上都会振动</string>
 </resources>

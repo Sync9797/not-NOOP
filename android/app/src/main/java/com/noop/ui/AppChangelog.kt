@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.4.16"
+    const val CURRENT_VERSION = "12.4.17"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.4.17",
+            title = uiString(R.string.l10n_app_changelog_the_strap_alarm_buzzes_every_morning_30824dbd),
+            date = "December 2026",
+            items = listOf(
+                "**The strap alarm is set again after it goes off.** The strap holds one alarm at a time and clears it when it buzzes. NOOP only set the next one when the strap reconnected or the app restarted, so if it stayed connected the strap stayed silent the next morning while the phone alarm rang. NOOP now sets the next alarm a minute after the strap buzzes.",
+            ),
+        ),
         Release(
             version = "12.4.16",
             title = uiString(R.string.l10n_app_changelog_hourly_sync_that_still_catches_your_a0c482c7),
